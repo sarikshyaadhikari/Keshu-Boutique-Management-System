@@ -112,6 +112,10 @@ function App() {
   // Stores the ID of the product currently being edited.
   // null means that no product is currently selected.
   const [editingProduct, setEditingProduct] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [productImage, setProductImage] = useState(null);
+
+
 
 
   // ------------------------------------------------------
@@ -227,7 +231,34 @@ function App() {
   // ========================================================
 
   // This function runs when a user changes a form field.
+
+  const handleImageChange = (e) => {
+    const file   = e.target.files[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please select a valid image file (JPEG, PNG, WEBP).");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image file size exceeds the 5MB limit.");
+      e.target.value = "";
+      return;
+    }
+    setProductImage(file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImagePreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+  // ================================\========================
+  // FUNCTION 3: HANDLE PRODUCT FORM INPUT CHANGES
+  // ========================================================
+
+  // This function runs when a user changes a form field.
   const handleInputChange = (e) => {
+
 
     // Get the input field's name and current value.
     const { name, value } = e.target;
@@ -1040,6 +1071,29 @@ function App() {
                   />
                 </label>
 
+                {/* PRODUCT IMAGE FIELD */}
+                <label className="product-image-field">
+                  Product Image
+                  <input 
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                  />
+                  {imagePreview && (
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      style={{
+                        width: "200px", 
+                        height: "150px", 
+                        objectFit: "cover",
+                        borderRadius: "8px",
+                        marginTop: "10px",
+                      }}
+                    />
+                  )}
+                </label>
+
 
                 {/* PRODUCT DESCRIPTION FIELD */}
                 <label>
@@ -1374,8 +1428,8 @@ function App() {
 
     </div>
   );
-}
 
+}
 
 // ========================================================
 // EXPORT COMPONENT

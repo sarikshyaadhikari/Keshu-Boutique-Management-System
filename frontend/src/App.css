@@ -1091,6 +1091,42 @@ footer {
     /* Uses smaller internal spacing. */
   }
 }
+.product-image-field{
+  display: flex;
+  flex-direction: column;
+  align-items: Flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: #c11496;
+}
+.product-image-field input[type="file"] {
+  width: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  background-color: #f8f6f3;
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+  color: #333;
+  cursor: pointer;
+}
+.product-image-field input::file-selector-button {
+  background-color: #542b36;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.product-image-field img{
+  border: 1px solid #e5d5da;
+padding: 4px;
+background: white;
+}
+
 
 /* =======================================================
    END OF APP.CSS
