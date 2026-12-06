@@ -34,6 +34,9 @@ import { useEffect, useState } from "react";
 
 // Import the CSS stylesheet used to design this application.
 import "./App.css";
+import Inventory from "./Inventory";
+import Orders from "./Orders";
+
 
 
 // ========================================================
@@ -1080,7 +1083,7 @@ function App() {
                   onChange={handleImageChange}
                   />
                   {imagePreview && (
-                    <img
+                    <imggit add frontend
                       src={imagePreview}
                       alt="Preview"
                       style={{
@@ -1401,10 +1404,14 @@ function App() {
         {/* =================================================
             OTHER MODULES / PLACEHOLDER PAGES
         ================================================= */}
-
-        {/* This condition checks whether the active page is
+{/*Inventory Management Page*/}
+        {activePage === "Inventory" && (<Inventory/>)}
+        {activePage === "Orders" && (<Orders />)}
+    
+        
+        {/* This condition checks wh  ether the active page is
             something other than Dashboard or Products. */}
-        {!["Dashboard", "Products"].includes(activePage) && (
+        {!["Dashboard", "Products", "Inventory,", "Orders"].includes(activePage) && (
 
           <section className="panel placeholder">
 

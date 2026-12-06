@@ -1,0 +1,128 @@
+.orders-page h2 {
+  color: #502b37;
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+
+.orders-page p {
+  color: #807075;
+}
+
+.orders-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+
+.orders-filters input,
+.orders-filters select {
+  padding: 12px 15px;
+  background-color: white;
+  color: #502b37;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.orders-filters input {
+  flex: 1;
+  min-width: 180px;
+}
+.new-order-button {
+  background-color: #754451;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.new-order-button:hover {
+  background-color: #502b37;
+}
+.orders-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.orders-table th {
+  background-color: #f1e5e9;
+  color: #502b37;
+  padding: 16px;
+  font-weight: 600;
+}
+
+.orders-table td {
+  padding: 20px 16px;
+  color: #40363a;
+  border-bottom: 1px solid #e8e0e3;
+}
+
+.orders-table tbody tr:hover {
+  background-color: #faf5f7;
+}
+.order-status {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.order-status.processing {
+  background-color: #ffedcc;
+  color: #a26712;
+}
+
+.order-status.confirmed {
+  background-color: #d9eee2;
+  color: #276749;
+}
+
+.order-status.ready {
+  background-color: #dce8ff;
+  color: #2455ac;
+}
+
+.order-status.cancelled {
+  background-color: #ffd6d6;
+  color: #b83232;
+}
+.orders-page h2 {
+  color: #292929;
+}
+
+.orders-table th {
+  background-color: #f0f0f0;
+  color: #292929;
+}
+
+.new-order-button {
+  background-color: #f5aeb7;
+  color: #292929;
+}
+
+.new-order-button:hover {
+  background-color: #eb929f;
+}
+
+.orders-table tbody tr:hover {
+  background-color: #fff3f5;
+}
+
+.order-form-container {
+  background-color: #fff5f7;
+}
