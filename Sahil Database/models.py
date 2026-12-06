@@ -1,10 +1,4 @@
-"""
-Keshu Boutique - Iteration 1 data model (Database development).
-Place in your Django app (e.g. inventory/models.py), then run:
-    python manage.py makemigrations inventory
-    python manage.py migrate
-Matches the ERD in the System Design Report (section 4).
-"""
+
 from django.db import models
 from django.core.validators import MinValueValidator
 
