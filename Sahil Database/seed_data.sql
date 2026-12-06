@@ -1,5 +1,4 @@
--- Sample data for testing / screenshots (not real client records)
-USE keshu_boutique;
+
 
 INSERT INTO category (name) VALUES ('Kurta Sets'), ('Dresses'), ('Tops');
 INSERT INTO supplier (name, contact_person, phone, email, address) VALUES
