@@ -1,5 +1,4 @@
--- Keshu Boutique - Iteration 1 MySQL schema (matches models.py)
--- Run:  mysql -u root -p < schema.sql
+
 CREATE DATABASE IF NOT EXISTS keshu_boutique CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE keshu_boutique;
 
