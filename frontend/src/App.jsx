@@ -32,7 +32,22 @@ Main functionality:
 // conditions occur, such as when the component first loads.
 import { useEffect, useState } from "react";
 
-// Import the CSS stylesheet used to design this application.
+// Import React Router components for navigating between pages.
+// Routes: defines the available website addresses.
+// Route: connects an address to a React component.
+// Navigate: redirects visitors to another address.
+import { Routes, Route, Navigate } from "react-router-dom";
+
+// Import the customer-facing homepage.
+import Home from "./pages/Home";
+
+// Import the customer Shop page.
+import Shop from "./pages/Shop";
+
+// Import the customer shopping cart page.
+import Cart from "./pages/Cart";
+
+// Import the CSS stylesheet used to design the existing admin dashboard.
 import "./App.css";
 
 
@@ -73,7 +88,7 @@ const initialProduct = {
 // App is the main component of the application.
 // It contains the dashboard, navigation and product
 // management functionality.
-function App() {
+function AdminDashboard() {
 
   // ------------------------------------------------------
   // REACT STATE VARIABLES
@@ -213,13 +228,13 @@ function App() {
   // FUNCTION 2: LOAD PRODUCTS WHEN THE APP OPENS
   // ========================================================
 
-  // useEffect runs after the component is first displayed.
-  // fetchProducts() retrieves the product data from Django.
-  // The empty dependency array [] means this effect runs
-  // only when the component initially mounts.
   useEffect(() => {
-    fetchProducts();
-  }, []);
+  const loadProducts = async () => {
+    await fetchProducts();
+  };
+
+  loadProducts();
+}, []);
 
 
   // ========================================================
@@ -1381,6 +1396,35 @@ function App() {
 // EXPORT COMPONENT
 // ========================================================
 
-// Export App so that main.jsx can import and render it.
-// This makes App the main component of the frontend.
+// ========================================================
+// MAIN APPLICATION ROUTING
+// ========================================================
+
+// App is the main component loaded by main.jsx.
+// React Router decides which page to display based on the URL.
+function App() {
+  return (
+    <Routes>
+      {/* Customer-facing homepage. */}
+      <Route path="/" element={<Home />} />
+
+      {/* Customer-facing product catalogue. */}
+      <Route path="/shop" element={<Shop />} />
+
+      {/* Customer shopping cart. */}
+      <Route path="/cart" element={<Cart />} />
+
+      {/* Existing staff/admin dashboard. Its original code is preserved above. */}
+      <Route
+        path="/admin/dashboard"
+        element={<AdminDashboard />}
+      />
+
+      {/* Send unknown addresses back to the homepage. */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+// Export App so main.jsx can load the application and its routes.
 export default App;
