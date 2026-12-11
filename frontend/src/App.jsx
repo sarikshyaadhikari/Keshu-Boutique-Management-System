@@ -46,7 +46,7 @@ import Shop from "./pages/Shop";
 
 // Import the customer shopping cart page.
 import Cart from "./pages/Cart";
-
+import Register from "./pages/Register";
 // Import the CSS stylesheet used to design the existing admin dashboard.
 import "./App.css";
 
@@ -1413,6 +1413,7 @@ function App() {
 
       {/* Customer shopping cart. */}
       <Route path="/cart" element={<Cart />} />
+      <Route path="/register" element={<Register />} />
 
       {/* Existing staff/admin dashboard. Its original code is preserved above. */}
       <Route

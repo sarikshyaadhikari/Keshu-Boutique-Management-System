@@ -1,0 +1,123 @@
+
+.register-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: #faf7f2;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 45px;
+  background: #fffdf9;
+  border: 1px solid #eee3d7;
+  box-shadow: 0 8px 30px rgba(80, 55, 35, 0.06);
+}
+
+.register-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: #a77c55;
+  font-family: Georgia, serif;
+  font-size: 65px;
+  margin-bottom: 25px;
+}
+
+.register-logo span {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.register-card h1 {
+  text-align: center;
+  color: #493629;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: normal;
+  margin-bottom: 8px;
+}
+
+.register-subtitle {
+  text-align: center;
+  color: #928477;
+  margin-bottom: 30px;
+}
+
+.register-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.register-card label {
+  margin: 14px 0 7px;
+  color: #594536;
+  font-size: 14px;
+}
+
+.register-card input {
+  padding: 13px;
+  border: 1px solid #dfd0c1;
+  background: #fff;
+  font-size: 15px;
+  outline: none;
+}
+
+.register-card input:focus {
+  border-color: #a77c55;
+}
+
+.register-card form button {
+  margin-top: 28px;
+  padding: 15px;
+  background: #927f70;
+  color: white;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.register-card form button:hover {
+  background: #715b49;
+}
+
+.register-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-error {
+  color: #b33a32;
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+.register-success {
+  color: #34834b;
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+.register-login {
+  text-align: center;
+  margin-top: 25px;
+  color: #827568;
+  font-size: 14px;
+}
+
+.register-login a {
+  color: #a77c55;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+@media (max-width: 500px) {
+  .register-card {
+    padding: 28px 22px;
+  }
+}

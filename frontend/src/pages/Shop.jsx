@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useCart } from '../CartContext';
 import './Shop.css';
 
 // Django product API
@@ -14,17 +15,11 @@ function Shop() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Shopping cart
-  const [cart, setCart] = useState([]);
+  // Use the shared shopping cart
+  const { cartCount, addToCart } = useCart();
 
   // Cart confirmation message
   const [message, setMessage] = useState('');
-
-  // Calculate total number of items in cart
-  const cartCount = cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
 
   // Get products when the Shop page opens
   useEffect(() => {
@@ -38,7 +33,7 @@ function Shop() {
 
         const data = await response.json();
 
-        // Support both normal and paginated API responses
+        // Support normal and paginated API responses
         setProducts(Array.isArray(data) ? data : data.results || []);
       } catch (err) {
         setError(err.message);
@@ -50,42 +45,14 @@ function Shop() {
     fetchProducts();
   }, []);
 
-  // Add product to shopping cart
-  const addToCart = (product) => {
+  // Add product to shared shopping cart
+  const handleAddToCart = (product) => {
     if (product.stock_quantity <= 0) {
       return;
     }
 
-    const existingItem = cart.find(
-      (item) => item.id === product.id
-    );
-
-    if (
-      existingItem &&
-      existingItem.quantity >= product.stock_quantity
-    ) {
-      setMessage('You have reached the available stock limit.');
-      return;
-    }
-
-    setCart((previousCart) => {
-      const alreadyAdded = previousCart.find(
-        (item) => item.id === product.id
-      );
-
-      if (alreadyAdded) {
-        return previousCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-
-      return [
-        ...previousCart,
-        { ...product, quantity: 1 },
-      ];
-    });
+  
+    addToCart(product);
 
     setMessage(`${product.name} added to your cart!`);
   };
@@ -103,10 +70,9 @@ function Shop() {
           <Link to="/">Home</Link>
           <Link to="/shop">Shop</Link>
           <Link to="/login">Customer Login</Link>
-
-          <span className="cart-counter">
+          <Link to="/cart">
             Cart ({cartCount})
-          </span>
+          </Link>
         </nav>
       </header>
 
@@ -214,7 +180,7 @@ function Shop() {
                   {/* Add to Cart button */}
                   <button
                     className="add-to-cart-button"
-                    onClick={() => addToCart(product)}
+                    onClick={() => handleAddToCart(product)}
                     disabled={product.stock_quantity <= 0}
                   >
                     {product.stock_quantity > 0
