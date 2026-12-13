@@ -31,7 +31,8 @@ Main functionality:
 // useEffect runs code when certain component lifecycle
 // conditions occur, such as when the component first loads.
 import { useEffect, useState } from "react";
-
+import Register from "./pages/Register";
+import Login from "./pages/Login";
 // Import React Router components for navigating between pages.
 // Routes: defines the available website addresses.
 // Route: connects an address to a React component.
@@ -46,7 +47,6 @@ import Shop from "./pages/Shop";
 
 // Import the customer shopping cart page.
 import Cart from "./pages/Cart";
-import Register from "./pages/Register";
 // Import the CSS stylesheet used to design the existing admin dashboard.
 import "./App.css";
 
@@ -1414,6 +1414,7 @@ function App() {
       {/* Customer shopping cart. */}
       <Route path="/cart" element={<Cart />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/login" element={<Login />} />
 
       {/* Existing staff/admin dashboard. Its original code is preserved above. */}
       <Route
