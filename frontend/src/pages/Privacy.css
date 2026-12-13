@@ -1,0 +1,124 @@
+.privacy-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #faf7f2;
+  color: #493526;
+}
+
+.privacy-header {
+  min-height: 85px;
+  padding: 20px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fffdf9;
+  border-bottom: 1px solid #eee5da;
+}
+
+.privacy-logo {
+  color: #493526;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.privacy-logo span {
+  color: #a77b52;
+  font-weight: 400;
+}
+
+.privacy-header nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.privacy-header nav a {
+  color: #493526;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.privacy-header nav a:hover {
+  color: #a77b52;
+}
+
+.privacy-content {
+  flex: 1;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 60px 24px 70px;
+  box-sizing: border-box;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.privacy-content h1 {
+  margin: 0 0 8px;
+  color: #493526;
+  font-family: Georgia, serif;
+  font-size: 38px;
+  font-weight: normal;
+}
+
+.privacy-content h2 {
+  margin: 34px 0 8px;
+  color: #493526;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: normal;
+}
+
+.privacy-content ul {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.privacy-updated {
+  margin-bottom: 24px;
+  color: #75685c;
+  font-size: 14px;
+}
+
+.privacy-register {
+  display: inline-block;
+  margin-top: 36px;
+  padding: 14px 26px;
+  background: #493526;
+  color: #fff;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.privacy-register:hover {
+  background: #715b49;
+}
+
+.privacy-footer {
+  padding: 25px;
+  background: #493526;
+  color: #f8f1e8;
+  text-align: center;
+  font-size: 12px;
+}
+
+@media (max-width: 550px) {
+  .privacy-header {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .privacy-header nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .privacy-content {
+    padding-top: 40px;
+  }
+}

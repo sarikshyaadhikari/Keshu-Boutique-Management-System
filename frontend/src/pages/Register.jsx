@@ -14,6 +14,7 @@ function Register() {
     first_name: '',
     last_name: '',
     password: '',
+    privacy_consent: false,
   });
 
   const [error, setError] = useState('');
@@ -21,9 +22,11 @@ function Register() {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (event) => {
+    const { name, type, checked, value } = event.target;
+
     setFormData({
       ...formData,
-      [event.target.name]: event.target.value,
+      [name]: type === 'checkbox' ? checked : value,
     });
   };
 
@@ -123,6 +126,23 @@ function Register() {
             minLength="8"
             required
           />
+
+          {/* Customers must agree before an account is created. */}
+          <label className="register-consent">
+            <input
+              type="checkbox"
+              name="privacy_consent"
+              checked={formData.privacy_consent}
+              onChange={handleChange}
+              required
+            />
+            <span>
+              I have read and agree to the{' '}
+              <Link to="/privacy" target="_blank" rel="noopener">
+                Privacy Notice
+              </Link>
+            </span>
+          </label>
 
           {error && <p className="register-error">{error}</p>}
           {success && <p className="register-success">{success}</p>}
