@@ -1,3 +1,4 @@
+//Imports the React Hook used to manage changing data.
 import { useState } from "react";
 
 import "./Inventory.css";
@@ -9,7 +10,7 @@ const initialInventory = [
         category: "Traditional Wear",
         size: "L",
         colour: "red",
-        stock_quantity: 15,
+        stock_quantity: 2,
         reorderLevel:  5
     },
     {

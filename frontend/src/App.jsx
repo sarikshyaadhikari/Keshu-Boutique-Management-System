@@ -36,6 +36,8 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import Inventory from "./Inventory";
 import Orders from "./Orders";
+import Customers from "./Customers";
+import Reports from "./Reports";
 
 
 
@@ -1407,8 +1409,9 @@ function App() {
 {/*Inventory Management Page*/}
         {activePage === "Inventory" && (<Inventory/>)}
         {activePage === "Orders" && (<Orders />)}
-    
-        
+        {activePage === "Customers" && <Customers />}
+        {activePage === "reports" && <Reports />}
+
         {/* This condition checks wh  ether the active page is
             something other than Dashboard or Products. */}
         {!["Dashboard", "Products", "Inventory,", "Orders"].includes(activePage) && (
