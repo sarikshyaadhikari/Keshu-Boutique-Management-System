@@ -124,8 +124,13 @@ function Register() {
             value={formData.password}
             onChange={handleChange}
             minLength="8"
+            aria-describedby="password-hint"
             required
           />
+          <p id="password-hint" className="register-hint">
+            Use at least 8 characters. Avoid common passwords, only
+            numbers, or your name or email.
+          </p>
 
           {/* Customers must agree before an account is created. */}
           <label className="register-consent">
