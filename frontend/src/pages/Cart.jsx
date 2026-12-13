@@ -1,6 +1,7 @@
 
 import { Link } from 'react-router-dom';
 import { useCart } from '../CartContext';
+import CustomerMenu from '../components/CustomerMenu';
 import './Cart.css';
 
 function Cart() {
@@ -25,6 +26,7 @@ function Cart() {
         <nav>
           <Link to="/">Home</Link>
           <Link to="/shop">Shop</Link>
+          <CustomerMenu />
           <Link to="/cart">
             Cart ({cartCount})
           </Link>

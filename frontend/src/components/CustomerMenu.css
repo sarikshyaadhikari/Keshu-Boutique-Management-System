@@ -1,0 +1,19 @@
+.customer-greeting {
+  color: #493526;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.customer-logout {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #493526;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.customer-logout:hover {
+  color: #a77b52;
+}

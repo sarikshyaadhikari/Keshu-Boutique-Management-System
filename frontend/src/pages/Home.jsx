@@ -1,5 +1,6 @@
 
 import { Link } from 'react-router-dom';
+import CustomerMenu from '../components/CustomerMenu';
 import './Home.css';
 
 function Home() {
@@ -15,7 +16,7 @@ function Home() {
         <nav className="store-nav">
           <Link to="/">Home</Link>
           <Link to="/shop">Shop</Link>
-          <Link to="/login">Customer Login</Link>
+          <CustomerMenu />
           {/* Navigation to the staff login page */}
           <Link to="/staff/login" className="admin-link">
             Staff Login
