@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../CartContext';
+import CustomerMenu from '../components/CustomerMenu';
 import './Shop.css';
 
 // Django product API
@@ -69,7 +70,7 @@ function Shop() {
         <nav>
           <Link to="/">Home</Link>
           <Link to="/shop">Shop</Link>
-          <Link to="/login">Customer Login</Link>
+          <CustomerMenu />
           <Link to="/cart">
             Cart ({cartCount})
           </Link>
