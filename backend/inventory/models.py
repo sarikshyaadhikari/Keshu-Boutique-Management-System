@@ -1,5 +1,10 @@
 
+from django.conf import settings
 from django.db import models
+
+
+# Update this when the wording in frontend/src/pages/Privacy.jsx changes.
+PRIVACY_NOTICE_VERSION = "2026-12-13"
 
 
 class Product(models.Model):
@@ -27,3 +32,18 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class PrivacyConsent(models.Model):
+    """Records when a customer agreed to the privacy notice, and which version."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='privacy_consent',
+    )
+    notice_version = models.CharField(max_length=20)
+    agreed_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user} agreed to version {self.notice_version}"

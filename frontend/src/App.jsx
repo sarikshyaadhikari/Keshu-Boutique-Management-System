@@ -33,6 +33,7 @@ Main functionality:
 import { useEffect, useState } from "react";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
+import Privacy from "./pages/Privacy";
 // Import React Router components for navigating between pages.
 // Routes: defines the available website addresses.
 // Route: connects an address to a React component.
@@ -1485,6 +1486,9 @@ function App() {
       <Route path="/cart" element={<Cart />} />
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
+
+      {/* Privacy notice for customers. */}
+      <Route path="/privacy" element={<Privacy />} />
 
       {/* Redirect users who have not logged in. */}
       {/* Redirect users who have not logged in. */}

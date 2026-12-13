@@ -72,6 +72,32 @@
   border-color: #a77c55;
 }
 
+.register-card .register-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  line-height: 1.5;
+}
+
+.register-consent input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #715b49;
+}
+
+.register-card .register-consent input:focus-visible {
+  outline: 2px solid #a77c55;
+  outline-offset: 2px;
+}
+
+.register-consent a {
+  color: #805a38;
+  font-weight: bold;
+}
+
 .register-card form button {
   margin-top: 28px;
   padding: 15px;

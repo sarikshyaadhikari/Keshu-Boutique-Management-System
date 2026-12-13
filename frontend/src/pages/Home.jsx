@@ -76,7 +76,8 @@ function Home() {
       {/* Website footer */}
       <footer className="store-footer">
         © {new Date().getFullYear()} Keshu Boutique Collection.
-        All rights reserved.
+        All rights reserved.{' '}
+        <Link to="/privacy" className="footer-link">Privacy Notice</Link>
       </footer>
 
     </div>
