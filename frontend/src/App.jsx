@@ -40,7 +40,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 // Import the customer-facing homepage.
 import Home from "./pages/Home";
-
+// Import the staff login page.
+import StaffLogin from "./pages/StaffLoginPage";
 // Import the customer Shop page.
 import Shop from "./pages/Shop";
 
@@ -636,15 +637,49 @@ function AdminDashboard() {
         </nav>
 
         {/* ADMINISTRATOR PROFILE AT THE BOTTOM OF THE SIDEBAR. */}
-        <div className="sidebar-bottom">
-          <div className="profile-avatar">SA</div>
-          <div>
-            <strong>Administrator</strong>
-            <span>System Manager</span>
-          </div>
-        </div>
+       <div className="sidebar-bottom">
+  <div className="profile-avatar">SA</div>
+  <div>
+    <strong>Administrator</strong>
+    <span>System Manager</span>
 
-      </aside>
+    {/* Staff logout button */}
+<button
+  className="logout-btn"
+  onClick={async () => {
+    // Get the saved token.
+    const token = sessionStorage.getItem("staffToken");
+
+    // Revoke the token from Django.
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/api/staff/logout/",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Token ${token}`,
+          },
+        }
+      );
+
+      if (response.ok || response.status === 401) {
+        // Clear the token and return to login.
+        sessionStorage.removeItem("staffToken");
+        window.location.replace("/staff/login");
+      } else {
+        alert("Logout failed.");
+      }
+    } catch {
+      alert("Unable to connect to the server.");
+    }
+  }}
+>
+  Logout
+</button>
+  </div>
+</div>
+
+</aside>
 
 
       {/* ===================================================
@@ -1407,7 +1442,9 @@ function App() {
     <Routes>
       {/* Customer-facing homepage. */}
       <Route path="/" element={<Home />} />
-
+      
+      {/* Staff login page */}
+      <Route path="/staff/login" element={<StaffLogin />} /> 
       {/* Customer-facing product catalogue. */}
       <Route path="/shop" element={<Shop />} />
 
@@ -1415,11 +1452,17 @@ function App() {
       <Route path="/cart" element={<Cart />} />
       <Route path="/register" element={<Register />} />
 
-      {/* Existing staff/admin dashboard. Its original code is preserved above. */}
-      <Route
-        path="/admin/dashboard"
-        element={<AdminDashboard />}
-      />
+      {/* Redirect users who have not logged in. */}
+      {/* Redirect users who have not logged in. */}
+<Route
+  path="/admin/dashboard"
+  element={
+    sessionStorage.getItem("staffToken")
+      ? <AdminDashboard />
+      : <Navigate to="/staff/login" replace />
+  }
+/>
+      
 
       {/* Send unknown addresses back to the homepage. */}
       <Route path="*" element={<Navigate to="/" replace />} />

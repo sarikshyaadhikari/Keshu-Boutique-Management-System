@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     "rest_framework",
+    # Token authentication for customer and staff login.
     "rest_framework.authtoken",
     "corsheaders",
     "inventory",

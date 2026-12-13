@@ -1,0 +1,50 @@
+/* Main container for the staff login page */
+.staff-login {
+  max-width: 400px;
+  margin: 80px auto;
+  padding: 30px;
+  background: #f5eee5;
+  border-radius: 8px;
+}
+
+/* Staff login heading */
+.staff-login h1 {
+  text-align: center;
+  color: #493829;
+}
+
+/* Username and password labels */
+.staff-login label {
+  display: block;
+  margin-top: 15px;
+}
+
+/* Username and password input fields */
+.staff-login input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  background-color: white;
+  color: #493829;
+  box-sizing: border-box;
+}
+
+/* Login button */
+.staff-login button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 20px;
+  background: #493829;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+/* Back to homepage link */
+.staff-login a {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  color: #493829;
+}
