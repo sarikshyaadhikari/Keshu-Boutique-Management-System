@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from .views import (
@@ -7,6 +6,8 @@ from .views import (
     CustomerRegisterAPIView,
     CustomerLoginAPIView,
     CustomerLogoutAPIView,
+    staff_login,
+    staff_logout,
 )
 
 urlpatterns = [
@@ -16,6 +17,8 @@ urlpatterns = [
         ProductListCreateAPIView.as_view(),
         name="product-list-create",
     ),
+
+    # View, update and delete products.
     path(
         "products/<int:pk>/",
         ProductDetailAPIView.as_view(),
@@ -42,4 +45,10 @@ urlpatterns = [
         CustomerLogoutAPIView.as_view(),
         name="customer-logout",
     ),
+
+    # Staff login API.
+    path("staff/login/", staff_login, name="staff-login"),
+
+    # Staff logout API.
+    path("staff/logout/", staff_logout, name="staff-logout"),
 ]

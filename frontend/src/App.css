@@ -1095,3 +1095,17 @@ footer {
 /* =======================================================
    END OF APP.CSS
 ======================================================= */
+/* Staff logout button */
+.logout-btn {
+  background: transparent;
+  color: white;
+  border: 1px solid white;
+  padding: 6px 15px;
+  margin-top: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #704553;
+}
