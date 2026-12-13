@@ -63,6 +63,27 @@ import "./App.css";
 // /api/products/ is the product API endpoint.
 const API_URL = "http://127.0.0.1:8000/api/products/";
 
+// Adds the staff login token to a request.
+// Django uses it to check that the user is a staff member.
+const staffHeaders = () => ({
+  Authorization: `Token ${sessionStorage.getItem("staffToken")}`,
+});
+
+// Checks whether Django refused a product change.
+const checkStaffAccess = (response) => {
+  // 401: the login is missing or has expired, so log in again.
+  if (response.status === 401) {
+    sessionStorage.removeItem("staffToken");
+    window.location.replace("/staff/login");
+    throw new Error("Your session has expired. Please log in again.");
+  }
+
+  // 403: the user is logged in but is not a staff member.
+  if (response.status === 403) {
+    throw new Error("Only staff members can make changes to products.");
+  }
+};
+
 
 // ========================================================
 // INITIAL PRODUCT DATA
@@ -289,6 +310,7 @@ function AdminDashboard() {
         // Tell Django that the request body contains JSON.
         headers: {
           "Content-Type": "application/json",
+          ...staffHeaders(),
         },
 
         // Convert the JavaScript product object into JSON.
@@ -304,6 +326,9 @@ function AdminDashboard() {
           stock_quantity: Number(newProduct.stock_quantity),
         }),
       });
+
+      // Stop if Django refused the change.
+      checkStaffAccess(response);
 
       // Read the response returned by Django.
       const data = await response.json();
@@ -404,6 +429,7 @@ function AdminDashboard() {
           // Tell Django that the request body contains JSON.
           headers: {
             "Content-Type": "application/json",
+            ...staffHeaders(),
           },
 
           // Send the updated product information.
@@ -420,6 +446,9 @@ function AdminDashboard() {
           }),
         }
       );
+
+      // Stop if Django refused the change.
+      checkStaffAccess(response);
 
       // Read the server response.
       const data = await response.json();
@@ -484,8 +513,12 @@ function AdminDashboard() {
         `${API_URL}${product.id}/`,
         {
           method: "DELETE",
+          headers: staffHeaders(),
         }
       );
+
+      // Stop if Django refused the change.
+      checkStaffAccess(response);
 
       // Check whether Django successfully deleted the product.
       if (!response.ok) {
