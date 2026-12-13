@@ -1,5 +1,6 @@
 
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -22,7 +23,11 @@ class Product(models.Model):
         max_length=100,
         choices=CATEGORY_CHOICES
     )
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0, message="Price cannot be negative.")],
+    )
     stock_quantity = models.PositiveIntegerField(default=0)
     size = models.CharField(max_length=50, blank=True)
     colour = models.CharField(max_length=50, blank=True)
