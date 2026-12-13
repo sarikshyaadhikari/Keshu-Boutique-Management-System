@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 from django.contrib.auth import authenticate
 
 from .models import Product
+from .permissions import IsStaffOrReadOnly
 from .serializers import ProductSerializer, RegisterSerializer
 
 
@@ -24,12 +25,14 @@ from .serializers import ProductSerializer, RegisterSerializer
 class ProductListCreateAPIView(generics.ListCreateAPIView):
     queryset = Product.objects.all().order_by("-created_at")
     serializer_class = ProductSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
 
 # View, update and delete individual products.
 class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
 
 # ------------------------------
