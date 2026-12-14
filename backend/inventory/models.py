@@ -44,6 +44,28 @@ class Product(models.Model):
 
 
 # =====================================
+# SUPPLIER MODEL
+# =====================================
+
+class Supplier(models.Model):
+    supplier_name = models.CharField(max_length=200)
+    contact_person = models.CharField(max_length=150)
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=30)
+    address = models.TextField(blank=True)
+    products_supplied = models.TextField(
+        blank=True,
+        help_text="Optional description of products supplied."
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.supplier_name
+
+
+# =====================================
 # PRIVACY CONSENT MODEL
 # =====================================
 

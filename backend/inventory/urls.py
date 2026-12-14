@@ -4,6 +4,13 @@ from django.urls import path
 from .views import (
     ProductListCreateAPIView,
     ProductDetailAPIView,
+    InventoryDashboardAPIView,
+    InventoryStockUpdateAPIView,
+    SupplierListCreateAPIView,
+    SupplierDetailAPIView,
+    SupplierStatusAPIView,
+    CustomerListAPIView,
+    CustomerAccountStatusAPIView,
     CustomerRegisterAPIView,
     CustomerLoginAPIView,
     CustomerLogoutAPIView,
@@ -16,52 +23,32 @@ from .views import (
 
 urlpatterns = [
     # Product APIs
-    path(
-        "products/",
-        ProductListCreateAPIView.as_view(),
-        name="product-list-create",
-    ),
+    path("products/", ProductListCreateAPIView.as_view(), name="product-list-create"),
+    path("products/<int:pk>/", ProductDetailAPIView.as_view(), name="product-detail"),
 
-    path(
-        "products/<int:pk>/",
-        ProductDetailAPIView.as_view(),
-        name="product-detail",
-    ),
+    # Inventory APIs
+    path("inventory/", InventoryDashboardAPIView.as_view(), name="inventory-dashboard"),
+    path("inventory/<int:pk>/stock/", InventoryStockUpdateAPIView.as_view(), name="inventory-stock-update"),
 
-    # Customer registration
-    path(
-        "register/",
-        CustomerRegisterAPIView.as_view(),
-        name="customer-register",
-    ),
+    # Supplier Management APIs
+    path("suppliers/", SupplierListCreateAPIView.as_view(), name="supplier-list-create"),
+    path("suppliers/<int:pk>/", SupplierDetailAPIView.as_view(), name="supplier-detail"),
+    path("suppliers/<int:pk>/status/", SupplierStatusAPIView.as_view(), name="supplier-status-update"),
 
-    # Customer login
-    path(
-        "login/",
-        CustomerLoginAPIView.as_view(),
-        name="customer-login",
-    ),
+    # Customer Management APIs
+    path("customers/", CustomerListAPIView.as_view(), name="customer-list"),
+    path("customers/<int:pk>/status/", CustomerAccountStatusAPIView.as_view(), name="customer-status-update"),
 
-    # Customer logout
-    path(
-        "logout/",
-        CustomerLogoutAPIView.as_view(),
-        name="customer-logout",
-    ),
+    # Customer Authentication APIs
+    path("register/", CustomerRegisterAPIView.as_view(), name="customer-register"),
+    path("login/", CustomerLoginAPIView.as_view(), name="customer-login"),
+    path("logout/", CustomerLogoutAPIView.as_view(), name="customer-logout"),
 
-    # Staff login and logout
+    # Staff APIs
     path("staff/login/", staff_login, name="staff-login"),
     path("staff/logout/", staff_logout, name="staff-logout"),
 
-    # Customer order APIs
-    path(
-        "orders/",
-        CustomerOrderAPIView.as_view(),
-        name="customer-orders",
-    ),
-    path(
-        "orders/<int:pk>/",
-        CustomerOrderDetailAPIView.as_view(),
-        name="customer-order-detail",
-    ),
+    # Customer Order APIs
+    path("orders/", CustomerOrderAPIView.as_view(), name="customer-orders"),
+    path("orders/<int:pk>/", CustomerOrderDetailAPIView.as_view(), name="customer-order-detail"),
 ]
