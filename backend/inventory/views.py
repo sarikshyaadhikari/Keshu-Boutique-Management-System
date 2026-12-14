@@ -1,4 +1,10 @@
 from rest_framework import generics
+<<<<<<< HEAD
+=======
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.views import APIView
+from rest_framework.response import Response
+>>>>>>> 4f998d2 (Implement customer order management API)
 from rest_framework import status
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token

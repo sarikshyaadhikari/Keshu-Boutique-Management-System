@@ -5,8 +5,18 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 
-from .models import PRIVACY_NOTICE_VERSION, PrivacyConsent, Product
+from .models import (
+    Product,
+    PrivacyConsent,
+    Order,
+    OrderItem,
+    PRIVACY_NOTICE_VERSION,
+)
 
+
+# =====================================
+# PRODUCT SERIALIZER
+# =====================================
 
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
@@ -14,12 +24,13 @@ class ProductSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+# =====================================
+# CUSTOMER REGISTRATION SERIALIZER
+# =====================================
+
 class RegisterSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(max_length=254)
-    password = serializers.CharField(
-        write_only=True,
-        min_length=8
-    )
+    password = serializers.CharField(write_only=True, min_length=8)
     privacy_consent = serializers.BooleanField(write_only=True)
 
     class Meta:
@@ -35,7 +46,6 @@ class RegisterSerializer(serializers.ModelSerializer):
         ]
 
     def validate_email(self, value):
-        # Ignore capital letters when looking for an existing account.
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
                 "An account with this email address already exists."
@@ -49,8 +59,6 @@ class RegisterSerializer(serializers.ModelSerializer):
             )
         return value
 
-    # Apply the password rules from settings.py. The other details are
-    # included so that a password similar to them is refused.
     def validate(self, attrs):
         user = User(
             username=attrs['username'],
@@ -58,13 +66,16 @@ class RegisterSerializer(serializers.ModelSerializer):
             first_name=attrs.get('first_name', ''),
             last_name=attrs.get('last_name', ''),
         )
+
         try:
             validate_password(attrs['password'], user)
         except DjangoValidationError as error:
-            raise serializers.ValidationError({'password': error.messages})
+            raise serializers.ValidationError(
+                {'password': error.messages}
+            )
+
         return attrs
 
-    # Save the account and the consent together, or neither.
     @transaction.atomic
     def create(self, validated_data):
         user = User.objects.create_user(
@@ -74,8 +85,66 @@ class RegisterSerializer(serializers.ModelSerializer):
             last_name=validated_data.get('last_name', ''),
             password=validated_data['password'],
         )
+
         PrivacyConsent.objects.create(
             user=user,
             notice_version=PRIVACY_NOTICE_VERSION,
         )
+
         return user
+
+
+# =====================================
+# ORDER ITEM SERIALIZER
+# =====================================
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(
+        source='product.name',
+        read_only=True
+    )
+
+    class Meta:
+        model = OrderItem
+        fields = [
+            'id',
+            'product',
+            'product_name',
+            'quantity',
+            'price',
+        ]
+
+
+# =====================================
+# ORDER SERIALIZER
+# =====================================
+
+class OrderSerializer(serializers.ModelSerializer):
+    customer_username = serializers.CharField(
+        source='customer.username',
+        read_only=True
+    )
+
+    items = OrderItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            'id',
+            'customer',
+            'customer_username',
+            'items',
+            'total_amount',
+            'status',
+            'created_at',
+            'updated_at',
+        ]
+
+        read_only_fields = [
+            'id',
+            'customer',
+            'total_amount',
+            'status',
+            'created_at',
+            'updated_at',
+        ]

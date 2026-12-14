@@ -1,9 +1,18 @@
 
-import { Link } from 'react-router-dom';
-import CustomerMenu from '../components/CustomerMenu';
-import './Home.css';
+import { Link, useNavigate } from "react-router-dom";
+import CustomerMenu from "../components/CustomerMenu";
+import { useAuth } from "../AuthContext";
+import "./Home.css";
 
 function Home() {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/");
+  };
+
   return (
     <div className="storefront">
 
@@ -16,9 +25,28 @@ function Home() {
         <nav className="store-nav">
           <Link to="/">Home</Link>
           <Link to="/shop">Shop</Link>
+
           <CustomerMenu />
-          {/* Navigation to the staff login page */}
-          <Link to="/staff/login" className="admin-link">
+
+          {isAuthenticated ? (
+            <>
+              <span>
+                Welcome, {user?.username || "Customer"}
+              </span>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="logout-button"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link to="/login">Customer Login</Link>
+          )}
+
+          <Link to="/admin/login" className="admin-link">
             Staff Login
           </Link>
         </nav>
@@ -76,8 +104,10 @@ function Home() {
       {/* Website footer */}
       <footer className="store-footer">
         © {new Date().getFullYear()} Keshu Boutique Collection.
-        All rights reserved.{' '}
-        <Link to="/privacy" className="footer-link">Privacy Notice</Link>
+        All rights reserved.{" "}
+        <Link to="/privacy" className="footer-link">
+          Privacy Notice
+        </Link>
       </footer>
 
     </div>

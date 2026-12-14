@@ -1,207 +1,294 @@
 
+/* ========================================
+   KESHU BOUTIQUE - HOMEPAGE STYLES
+======================================== */
+
 * {
   box-sizing: border-box;
 }
 
 .storefront {
   min-height: 100vh;
-  background: #faf7f2;
-  color: #35291f;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf9;
+  color: #302820;
   font-family: Arial, sans-serif;
 }
 
+/* ========================================
+   WEBSITE HEADER
+======================================== */
+
 .store-header {
-  min-height: 85px;
-  padding: 20px 7%;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  background: #fffdf9;
-  border-bottom: 1px solid #eee5da;
+  align-items: center;
+  padding: 22px 7%;
+  background: #ffffff;
+  border-bottom: 1px solid #eee6dc;
 }
 
 .store-logo {
-  color: #493526;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: 2px;
   text-decoration: none;
+  color: #563d32;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
 }
 
 .store-logo span {
-  color: #a77b52;
-  font-weight: 400;
+  display: block;
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-top: 4px;
+  color: #a17b60;
 }
 
 .store-nav {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 28px;
 }
 
 .store-nav a {
-  color: #493526;
-  font-size: 14px;
   text-decoration: none;
-  transition: color 0.2s;
+  color: #51443b;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.3s ease;
 }
 
 .store-nav a:hover {
-  color: #a77b52;
+  color: #a47755;
 }
 
-.store-nav .admin-link {
-  padding: 11px 18px;
-  border: 1px solid #a77b52;
-  border-radius: 3px;
+.admin-link {
+  border: 1px solid #a47755;
+  padding: 10px 18px;
+  border-radius: 5px;
 }
+
+/* ========================================
+   LOGOUT BUTTON
+======================================== */
+
+.logout-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 500;
+  color: #51443b;
+  padding: 0;
+  transition: color 0.3s ease;
+}
+
+.logout-button:hover {
+  color: #a47755;
+}
+
+/* ========================================
+   HERO SECTION
+======================================== */
 
 .hero-section {
-  min-height: 570px;
+  min-height: 520px;
   padding: 80px 10%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 50px;
-  background: #eee4d7;
+  gap: 40px;
+  background: #f5eee5;
 }
 
 .hero-content {
-  max-width: 570px;
+  max-width: 550px;
 }
 
 .hero-label {
-  color: #98704e;
+  color: #a47755;
   font-size: 12px;
   font-weight: bold;
-  letter-spacing: 4px;
+  letter-spacing: 3px;
+  margin-bottom: 22px;
 }
 
 .hero-content h1 {
-  margin: 25px 0;
-  color: #382a20;
   font-family: Georgia, serif;
-  font-size: clamp(42px, 5vw, 65px);
-  font-weight: 400;
-  line-height: 1.15;
+  font-size: 54px;
+  line-height: 1.2;
+  font-weight: normal;
+  color: #49352b;
+  margin: 0 0 22px;
 }
 
 .hero-content h1 span {
-  color: #a77b52;
+  color: #a47755;
   font-style: italic;
 }
 
 .hero-description {
-  max-width: 450px;
-  color: #746456;
+  max-width: 460px;
+  color: #76685d;
   font-size: 16px;
   line-height: 1.8;
+  margin-bottom: 30px;
 }
 
 .shop-button {
   display: inline-block;
-  margin-top: 25px;
-  padding: 15px 28px;
-  background: #493526;
-  color: white;
+  background: #79553e;
+  color: #ffffff;
   text-decoration: none;
-  font-size: 13px;
-  letter-spacing: 1px;
-  transition: background 0.2s;
+  padding: 15px 30px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  transition: background 0.3s ease;
 }
 
 .shop-button:hover {
-  background: #a77b52;
+  background: #563d32;
 }
 
+/* ========================================
+   HERO DECORATION
+======================================== */
+
 .hero-decoration {
-  min-width: 260px;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
 }
 
 .hero-circle {
-  width: 260px;
-  height: 260px;
-  margin: auto;
+  width: 230px;
+  height: 230px;
+  border: 2px solid #a47755;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #b79573;
-  border-radius: 50%;
-  background: #f8f1e8;
+  background: #eee1d2;
 }
 
 .hero-circle span {
-  color: #a77b52;
   font-family: Georgia, serif;
   font-size: 110px;
-  font-style: italic;
+  color: #79553e;
 }
 
 .hero-decoration p {
-  margin-top: 25px;
-  color: #8b705a;
   font-size: 11px;
   letter-spacing: 3px;
+  color: #79553e;
 }
 
+/* ========================================
+   WELCOME SECTION
+======================================== */
+
 .welcome-section {
-  padding: 75px 20px;
   text-align: center;
-  background: #fffdf9;
+  padding: 75px 20px;
+  background: #ffffff;
 }
 
 .welcome-section p {
-  color: #a77b52;
+  color: #a47755;
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 3px;
+  margin-bottom: 15px;
 }
 
 .welcome-section h2 {
-  color: #493526;
   font-family: Georgia, serif;
-  font-size: 35px;
-  font-weight: 400;
+  font-size: 34px;
+  font-weight: normal;
+  color: #49352b;
+  margin-bottom: 18px;
 }
 
 .welcome-section span {
-  color: #746456;
+  color: #76685d;
+  font-size: 15px;
   line-height: 1.8;
 }
 
+/* ========================================
+   FOOTER
+======================================== */
+
 .store-footer {
-  padding: 25px;
-  background: #493526;
-  color: #f8f1e8;
+  margin-top: auto;
+  padding: 25px 15px;
   text-align: center;
-  font-size: 12px;
+  background: #49352b;
+  color: #ffffff;
+  font-size: 13px;
 }
 
-@media (max-width: 700px) {
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 768px) {
   .store-header {
     flex-direction: column;
     gap: 20px;
+    padding: 20px;
   }
 
   .store-nav {
     flex-wrap: wrap;
     justify-content: center;
-    gap: 15px;
+    gap: 16px;
   }
 
   .hero-section {
     flex-direction: column;
     text-align: center;
-    padding: 60px 7%;
+    padding: 60px 25px;
+  }
+
+  .hero-content h1 {
+    font-size: 38px;
   }
 
   .hero-description {
-    margin: auto;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .hero-circle {
-    width: 210px;
-    height: 210px;
+    width: 170px;
+    height: 170px;
+  }
+
+  .hero-circle span {
+    font-size: 80px;
+  }
+
+  .welcome-section h2 {
+    font-size: 27px;
+  }
+}
+
+@media (max-width: 450px) {
+  .store-nav {
+    gap: 12px;
+  }
+
+  .store-nav a,
+  .logout-button {
+    font-size: 12px;
+  }
+
+  .hero-content h1 {
+    font-size: 32px;
   }
 }
