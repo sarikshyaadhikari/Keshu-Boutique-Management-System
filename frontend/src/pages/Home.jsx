@@ -46,9 +46,9 @@ function Home() {
             <Link to="/login">Customer Login</Link>
           )}
 
-          <Link to="/admin/login" className="admin-link">
-            Staff Login
-          </Link>
+          <Link to="/staff/login" className="admin-link">
+  Staff Login
+</Link>
         </nav>
       </header>
 

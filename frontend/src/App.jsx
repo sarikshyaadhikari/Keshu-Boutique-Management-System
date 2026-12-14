@@ -63,6 +63,7 @@ import "./App.css";
 // 8000 is the port where the Django backend runs.
 // /api/products/ is the product API endpoint.
 const API_URL = "http://127.0.0.1:8000/api/products/";
+const INVENTORY_API_URL = "http://127.0.0.1:8000/api/inventory/";
 
 // Adds the staff login token to a request.
 // Django uses it to check that the user is a staff member.
@@ -127,6 +128,38 @@ function AdminDashboard() {
   // Stores the product records retrieved from Django.
   // An empty array means there are initially no products.
   const [products, setProducts] = useState([]);
+  // Inventory dashboard data
+const [inventorySummary, setInventorySummary] = useState({
+  total_products: 0,
+  low_stock_count: 0,
+  out_of_stock_count: 0,
+  total_stock_units: 0,
+});
+
+// Inventory search
+const [inventorySearch, setInventorySearch] = useState("");
+
+// Inventory loading and error states
+const [inventoryLoading, setInventoryLoading] = useState(false);
+const [inventoryError, setInventoryError] = useState("");
+const [inventorySuccess, setInventorySuccess] = useState("");
+
+// Track the product whose stock is being updated.
+const [updatingStockId, setUpdatingStockId] = useState(null);
+
+// Store the quantity currently entered for each product in Inventory.
+// The product ID is used as the key so each row keeps its own draft value.
+const [inventoryStockDrafts, setInventoryStockDrafts] = useState({});
+
+
+  // Customer Management state.
+  const [customers, setCustomers] = useState([]);
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [customerLoading, setCustomerLoading] = useState(false);
+  const [customerError, setCustomerError] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [customerUpdatingId, setCustomerUpdatingId] = useState(null);
+  const [customerSuccess, setCustomerSuccess] = useState("");
 
   // Tracks whether product information is being loaded.
   const [loading, setLoading] = useState(true);
@@ -245,6 +278,177 @@ function AdminDashboard() {
       setLoading(false);
     }
   };
+
+// ========================================================
+// FUNCTION: FETCH INVENTORY FROM DJANGO
+// ========================================================
+
+const fetchInventory = async () => {
+  try {
+    setInventoryLoading(true);
+    setInventoryError("");
+    setInventorySuccess("");
+
+    const response = await fetch(INVENTORY_API_URL, {
+      method: "GET",
+      headers: {
+        ...staffHeaders(),
+      },
+    });
+
+    checkStaffAccess(response);
+
+    if (!response.ok) {
+      throw new Error("Unable to retrieve inventory.");
+    }
+
+    const data = await response.json();
+
+    setInventorySummary(data.summary);
+    setProducts(data.products);
+
+  } catch (err) {
+    setInventoryError(err.message);
+  } finally {
+    setInventoryLoading(false);
+  }
+};
+
+// ========================================================
+// FUNCTION: FETCH CUSTOMERS FROM DJANGO
+// ========================================================
+
+const fetchCustomers = async () => {
+  try {
+    setCustomerLoading(true);
+    setCustomerError("");
+
+    const response = await fetch(
+      `http://127.0.0.1:8000/api/customers/?search=${encodeURIComponent(customerSearch)}`,
+      {
+        method: "GET",
+        headers: {
+          ...staffHeaders(),
+        },
+      }
+    );
+
+    checkStaffAccess(response);
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || "Unable to retrieve customers.");
+    }
+
+    setCustomers(data.customers || []);
+  } catch (err) {
+    setCustomerError(err.message);
+    setCustomers([]);
+  } finally {
+    setCustomerLoading(false);
+  }
+};
+
+// ========================================================
+// FUNCTION: ACTIVATE OR DEACTIVATE A CUSTOMER ACCOUNT
+// ========================================================
+
+const updateCustomerStatus = async (customer) => {
+  const nextStatus = !customer.is_active;
+  const action = nextStatus ? "activate" : "deactivate";
+
+  const confirmed = window.confirm(
+    `Are you sure you want to ${action} ${customer.full_name || customer.username}'s account?`
+  );
+  if (!confirmed) return;
+
+  try {
+    setCustomerUpdatingId(customer.id);
+    setCustomerError("");
+    setCustomerSuccess("");
+
+    const response = await fetch(
+      `http://127.0.0.1:8000/api/customers/${customer.id}/status/`,
+      {
+        method: "PATCH",
+        headers: {
+          ...staffHeaders(),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ is_active: nextStatus }),
+      }
+    );
+
+    checkStaffAccess(response);
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || "Unable to update customer account status.");
+    }
+
+    setCustomerSuccess(data.message || `Customer account ${nextStatus ? "activated" : "deactivated"} successfully.`);
+    await fetchCustomers();
+    setSelectedCustomer((current) =>
+      current && current.id === customer.id
+        ? { ...current, is_active: nextStatus }
+        : current
+    );
+  } catch (err) {
+    setCustomerError(err.message);
+  } finally {
+    setCustomerUpdatingId(null);
+  }
+};
+
+// ========================================================
+// FUNCTION: UPDATE PRODUCT STOCK
+// ========================================================
+
+const updateProductStock = async (productId, quantity) => {
+  const newQuantity = Number(quantity);
+
+  if (!Number.isInteger(newQuantity) || newQuantity < 0) {
+    setInventoryError("Enter a valid non-negative whole number.");
+    return;
+  }
+
+  try {
+    setUpdatingStockId(productId);
+    setInventoryError("");
+    setInventorySuccess("");
+
+    const response = await fetch(
+      `${INVENTORY_API_URL}${productId}/stock/`,
+      {
+        method: "PATCH",
+        headers: {
+          ...staffHeaders(),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          stock_quantity: newQuantity,
+        }),
+      }
+    );
+
+    checkStaffAccess(response);
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to update stock.");
+    }
+
+    setInventorySuccess("Stock updated successfully.");
+    await fetchInventory();
+
+  } catch (err) {
+    setInventoryError(err.message);
+  } finally {
+    setUpdatingStockId(null);
+  }
+};
+
 
 
   // ========================================================
@@ -644,16 +848,30 @@ function AdminDashboard() {
               }
 
               // Update the active page when a menu item is clicked.
-              onClick={() => {
-                setActivePage(item);
+              
+// Update the active page when a menu item is clicked.
+onClick={() => {
+  setActivePage(item);
 
-                // Clear previous messages.
-                setSuccess("");
-                setError("");
+  // Clear previous messages.
+  setSuccess("");
+  setError("");
 
-                // Close and reset any open product form.
-                handleCancelForm();
-              }}
+  // Close and reset any open product form.
+  handleCancelForm();
+
+  // Load inventory data when Inventory is selected.
+  if (item === "Inventory") {
+    fetchInventory();
+  }
+
+  // Load registered customers when Customer Management is opened.
+  if (item === "Customers") {
+    setSelectedCustomer(null);
+    fetchCustomers();
+  }
+}}
+
             >
               <span>
 
@@ -1428,13 +1646,389 @@ function AdminDashboard() {
         )}
 
 
+{/* =================================================
+    INVENTORY MANAGEMENT PAGE
+================================================= */}
+
+{activePage === "Inventory" && (
+  <section className="inventory-page">
+
+    <div className="panel">
+      <h2>Inventory Overview</h2>
+      <p>Monitor product quantities and stock availability.</p>
+
+      {inventoryLoading && <p>Loading inventory...</p>}
+      {inventoryError && <p className="error">{inventoryError}</p>}
+      {inventorySuccess && <p>{inventorySuccess}</p>}
+
+      <button
+        className="outline-button"
+        onClick={fetchInventory}
+        disabled={inventoryLoading}
+      >
+        Refresh Inventory
+      </button>
+    </div>
+
+    <section className="stats-grid">
+      <div className="stat-card">
+        <p>Total Products</p>
+        <h2>{inventorySummary.total_products}</h2>
+      </div>
+
+      <div className="stat-card">
+        <p>Total Stock Units</p>
+        <h2>{inventorySummary.total_stock_units}</h2>
+      </div>
+
+      <div className="stat-card">
+        <p>Low Stock Products</p>
+        <h2>{inventorySummary.low_stock_count}</h2>
+      </div>
+
+      <div className="stat-card">
+        <p>Out of Stock</p>
+        <h2>{inventorySummary.out_of_stock_count}</h2>
+      </div>
+    </section>
+
+    <section className="panel">
+      <h2>Product Stock Details</h2>
+
+      <input
+        className="search-input"
+        type="text"
+        placeholder="Search inventory..."
+        value={inventorySearch}
+        onChange={(e) => setInventorySearch(e.target.value)}
+      />
+
+      <div className="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Current Stock</th>
+              <th>Stock Status</th>
+              <th>New Quantity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {products
+              .filter((product) =>
+                product.name.toLowerCase().includes(
+                  inventorySearch.toLowerCase()
+                )
+              )
+              .map((product) => (
+                <tr key={product.id}>
+                  {/* Display the product details returned by Django. */}
+                  <td>{product.name}</td>
+                  <td>{product.category}</td>
+                  <td>{product.stock_quantity}</td>
+
+                  {/* Show the current stock availability. */}
+                  <td>
+                    {product.stock_quantity === 0
+                      ? "Out of Stock"
+                      : product.stock_quantity <= 5
+                      ? "Low Stock"
+                      : "In Stock"}
+                  </td>
+
+                  {/* Allow staff to enter a new stock quantity. */}
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      aria-label={`New stock quantity for ${product.name}`}
+                      value={
+                        inventoryStockDrafts[product.id] ??
+                        product.stock_quantity
+                      }
+                      onChange={(event) =>
+                        setInventoryStockDrafts((previous) => ({
+                          ...previous,
+                          [product.id]: event.target.value,
+                        }))
+                      }
+                      style={{ width: "100px", padding: "8px" }}
+                    />
+                  </td>
+
+                  {/* Save the entered quantity through the Django API. */}
+                  <td>
+                    <button
+                      type="button"
+                      className="outline-button"
+                      disabled={updatingStockId === product.id}
+                      onClick={() =>
+                        updateProductStock(
+                          product.id,
+                          inventoryStockDrafts[product.id] ??
+                            product.stock_quantity
+                        )
+                      }
+                    >
+                      {updatingStockId === product.id
+                        ? "Updating..."
+                        : "Update Stock"}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </section>
+)}
+
+
+{/* =================================================
+    CUSTOMER MANAGEMENT PAGE
+================================================= */}
+
+{activePage === "Customers" && (
+  <section className="panel customer-management">
+    <div className="panel-heading">
+      <div>
+        <h3>Customer Management</h3>
+        <p>View and search customers registered with Keshu Boutique.</p>
+      </div>
+
+      <button
+        type="button"
+        className="outline-button"
+        onClick={fetchCustomers}
+        disabled={customerLoading}
+      >
+        {customerLoading ? "Refreshing..." : "Refresh Customers"}
+      </button>
+    </div>
+
+    <div className="stats-grid" style={{ margin: "20px 0" }}>
+      <div className="stat-card">
+        <span className="stat-icon orange">♙</span>
+        <p>Total Customers</p>
+        <h2>{customers.length}</h2>
+        <small>Matching registered customers</small>
+      </div>
+      <div className="stat-card">
+        <span className="stat-icon green">✓</span>
+        <p>Active Accounts</p>
+        <h2>{customers.filter((customer) => customer.is_active).length}</h2>
+        <small>Accounts currently active</small>
+      </div>
+      <div className="stat-card">
+        <span className="stat-icon pink">!</span>
+        <p>Inactive Accounts</p>
+        <h2>{customers.filter((customer) => !customer.is_active).length}</h2>
+        <small>Accounts currently inactive</small>
+      </div>
+    </div>
+
+    <label
+      htmlFor="customer-search"
+      style={{ display: "block", marginBottom: "8px", fontWeight: 600 }}
+    >
+      Search customers
+    </label>
+    <input
+      id="customer-search"
+      className="search-input"
+      type="search"
+      placeholder="Search by name, username or email..."
+      value={customerSearch}
+      onChange={(event) => setCustomerSearch(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          fetchCustomers();
+        }
+      }}
+    />
+    <button
+      type="button"
+      className="outline-button"
+      style={{ margin: "10px 0 20px" }}
+      onClick={fetchCustomers}
+      disabled={customerLoading}
+    >
+      Search
+    </button>
+
+    {customerError && (
+      <p role="alert" style={{ color: "#b42318", margin: "12px 0" }}>
+        {customerError}
+      </p>
+    )}
+    {customerSuccess && (
+      <p role="status" style={{ color: "#237a45", margin: "12px 0" }}>
+        {customerSuccess}
+      </p>
+    )}
+
+    {customerLoading ? (
+      <p>Loading customers...</p>
+    ) : (
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Registration Date</th>
+              <th>Account Status</th>
+              <th>Details</th>
+              <th>Account Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {customers.map((customer) => (
+              <tr key={customer.id}>
+                <td>
+                  <strong>
+                    {customer.full_name ||
+                      `${customer.first_name || ""} ${customer.last_name || ""}`.trim() ||
+                      customer.username}
+                  </strong>
+                </td>
+                <td>{customer.username}</td>
+                <td>{customer.email || "Not provided"}</td>
+                <td>
+                  {customer.date_joined
+                    ? new Date(customer.date_joined).toLocaleDateString()
+                    : "Not available"}
+                </td>
+                <td>
+                  <span className={customer.is_active ? "status good" : "status low"}>
+                    {customer.is_active ? "Active" : "Inactive"}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className="outline-button"
+                    onClick={() =>
+                      setSelectedCustomer(
+                        selectedCustomer?.id === customer.id ? null : customer
+                      )
+                    }
+                  >
+                    {selectedCustomer?.id === customer.id ? "Hide Details" : "View Details"}
+                  </button>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className="outline-button"
+                    disabled={customerUpdatingId === customer.id}
+                    onClick={() => updateCustomerStatus(customer)}
+                  >
+                    {customerUpdatingId === customer.id
+                      ? "Updating..."
+                      : customer.is_active
+                        ? "Deactivate"
+                        : "Activate"}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {!customers.length && !customerError && (
+          <p style={{ padding: "18px 0" }}>No customers found.</p>
+        )}
+      </div>
+    )}
+
+    {selectedCustomer && (
+      <div
+        className="panel"
+        style={{ marginTop: "24px", background: "#faf8f5" }}
+      >
+        <div className="panel-heading">
+          <div>
+            <h3>Customer Details</h3>
+            <p>Customer ID: {selectedCustomer.id}</p>
+          </div>
+          <button
+            type="button"
+            className="outline-button"
+            onClick={() => setSelectedCustomer(null)}
+          >
+            Close
+          </button>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gap: "18px",
+            marginTop: "18px",
+          }}
+        >
+          <div>
+            <small>Full Name</small>
+            <p><strong>{selectedCustomer.full_name || selectedCustomer.username}</strong></p>
+          </div>
+          <div>
+            <small>Username</small>
+            <p><strong>{selectedCustomer.username}</strong></p>
+          </div>
+          <div>
+            <small>Email Address</small>
+            <p><strong>{selectedCustomer.email || "Not provided"}</strong></p>
+          </div>
+          <div>
+            <small>Registration Date</small>
+            <p>
+              <strong>
+                {selectedCustomer.date_joined
+                  ? new Date(selectedCustomer.date_joined).toLocaleString()
+                  : "Not available"}
+              </strong>
+            </p>
+          </div>
+          <div>
+            <small>Account Status</small>
+            <p>
+              <strong>{selectedCustomer.is_active ? "Active" : "Inactive"}</strong>
+            </p>
+            <button
+              type="button"
+              className="outline-button"
+              disabled={customerUpdatingId === selectedCustomer.id}
+              onClick={() => updateCustomerStatus(selectedCustomer)}
+            >
+              {customerUpdatingId === selectedCustomer.id
+                ? "Updating..."
+                : selectedCustomer.is_active
+                  ? "Deactivate Account"
+                  : "Activate Account"}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+  </section>
+)}
+
         {/* =================================================
             OTHER MODULES / PLACEHOLDER PAGES
         ================================================= */}
 
         {/* This condition checks whether the active page is
             something other than Dashboard or Products. */}
-        {!["Dashboard", "Products"].includes(activePage) && (
+        {!["Dashboard", "Products", "Inventory", "Customers"].includes(activePage) && (
 
           <section className="panel placeholder">
 
@@ -1477,8 +2071,10 @@ function App() {
       {/* Customer-facing homepage. */}
       <Route path="/" element={<Home />} />
       
-      {/* Staff login page */}
-      <Route path="/staff/login" element={<StaffLogin />} /> 
+      {/* Staff login page. Both paths are supported because the homepage
+          currently links to /admin/login while logout returns to /staff/login. */}
+      <Route path="/staff/login" element={<StaffLogin />} />
+      <Route path="/admin/login" element={<StaffLogin />} />
       {/* Customer-facing product catalogue. */}
       <Route path="/shop" element={<Shop />} />
 
