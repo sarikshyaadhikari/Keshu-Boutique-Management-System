@@ -1109,3 +1109,362 @@ footer {
 .logout-btn:hover {
   background: #704553;
 }
+
+
+/* =======================================================
+   KESHU BOUTIQUE — LUXURY VISUAL POLISH
+   Safe visual overrides: no React, API, or data logic changes.
+   ======================================================= */
+
+:root {
+  --kb-ivory: #f7f4ef;
+  --kb-cream: #fffdf9;
+  --kb-champagne: #d8c4a8;
+  --kb-champagne-light: #eee4d6;
+  --kb-taupe: #9b8875;
+  --kb-burgundy: #4b2935;
+  --kb-burgundy-hover: #633b49;
+  --kb-ink: #30272a;
+  --kb-muted: #81756f;
+  --kb-border: #e9e0d6;
+  --kb-shadow: 0 8px 24px rgba(57, 39, 35, 0.055);
+}
+
+/* Refined warm-neutral page foundation */
+body {
+  background: var(--kb-ivory);
+  color: var(--kb-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #e8d9c8;
+  color: var(--kb-ink);
+}
+
+/* Boutique sidebar: deep wine with softer contrast */
+.sidebar {
+  background: linear-gradient(180deg, #4b2935 0%, #3d222c 100%);
+  color: #fffaf5;
+  box-shadow: 5px 0 24px rgba(48, 31, 34, 0.08);
+}
+
+.brand-icon {
+  border-color: rgba(232, 211, 184, 0.75);
+  color: #ead8bf;
+  border-radius: 13px;
+}
+
+.brand h2 {
+  color: #fffaf5;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: 2.2px;
+}
+
+.brand span,
+.menu-label,
+.sidebar-bottom span {
+  color: #d9c4bc;
+}
+
+.nav-item {
+  min-height: 44px;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.nav-item:hover {
+  background: rgba(255, 250, 245, 0.09);
+  color: #fff;
+  transform: translateX(2px);
+}
+
+.nav-item.active {
+  background: linear-gradient(100deg, rgba(216, 196, 168, 0.24), rgba(216, 196, 168, 0.10));
+  color: #fffaf5;
+  box-shadow: inset 3px 0 0 var(--kb-champagne);
+}
+
+.profile-avatar,
+.user-avatar {
+  background: var(--kb-champagne-light);
+  color: var(--kb-burgundy);
+}
+
+/* Main headings */
+.main-content {
+  background: var(--kb-ivory);
+}
+
+.topbar h1,
+.welcome h2,
+.panel-heading h3 {
+  color: var(--kb-ink);
+}
+
+.topbar h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(25px, 2.2vw, 31px);
+  font-weight: 500;
+  letter-spacing: -0.35px;
+}
+
+.breadcrumb,
+.today {
+  color: var(--kb-muted);
+}
+
+/* Soft champagne welcome panel */
+.welcome {
+  background: linear-gradient(115deg, #f0e7dc 0%, #f8f1e8 100%);
+  border: 1px solid #e6d8c8;
+  border-radius: 16px;
+  box-shadow: var(--kb-shadow);
+}
+
+.welcome h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.welcome-icon {
+  color: #9b8067;
+}
+
+/* Elevated cards and panels */
+.stat-card,
+.panel {
+  background: var(--kb-cream);
+  border: 1px solid var(--kb-border);
+  border-radius: 14px;
+  box-shadow: var(--kb-shadow);
+  transition: box-shadow 180ms ease, transform 180ms ease, border-color 180ms ease;
+}
+
+.stat-card:hover {
+  border-color: #dfcfbb;
+  box-shadow: 0 12px 28px rgba(57, 39, 35, 0.075);
+  transform: translateY(-2px);
+}
+
+.stat-card h2 {
+  color: var(--kb-ink);
+  font-weight: 600;
+}
+
+.stat-card p,
+.panel-heading p {
+  color: var(--kb-muted);
+}
+
+/* Consistent premium button system.
+   The selectors intentionally target existing button classes and
+   ordinary buttons without changing their click handlers or behaviour. */
+button {
+  font-family: inherit;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(155, 136, 117, 0.28);
+  outline-offset: 2px;
+}
+
+.outline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 9px 15px;
+  border: 1px solid #d8c6b4;
+  border-radius: 9px;
+  background: #fffdf9;
+  color: var(--kb-burgundy);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  box-shadow: 0 2px 5px rgba(57, 39, 35, 0.035);
+}
+
+.outline-button:hover:not(:disabled) {
+  background: #f2e9df;
+  border-color: #bda58d;
+  color: #3f222c;
+  box-shadow: 0 5px 12px rgba(57, 39, 35, 0.09);
+  transform: translateY(-1px);
+}
+
+.outline-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(57, 39, 35, 0.08);
+}
+
+.outline-button:disabled,
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Logout remains secondary, but visually matches the sidebar */
+.logout-btn {
+  border: 1px solid rgba(239, 222, 207, 0.65);
+  border-radius: 9px;
+  padding: 8px 14px;
+  background: transparent;
+  color: #fffaf5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.logout-btn:hover:not(:disabled) {
+  background: rgba(255, 250, 245, 0.12);
+  border-color: #ead8bf;
+}
+
+/* Search and form controls */
+.search-input,
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  border: 1px solid #e5dbd1;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--kb-ink);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.search-input:focus,
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus,
+select:focus {
+  border-color: #b69a7e;
+  box-shadow: 0 0 0 3px rgba(182, 154, 126, 0.13);
+  outline: none;
+}
+
+.search-input::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: #aa9e94;
+}
+
+/* Tables: cleaner headers and gentle row feedback */
+table {
+  border-spacing: 0;
+}
+
+th {
+  color: #8c7969;
+  background: #faf6f0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+}
+
+td {
+  color: #70645e;
+}
+
+tbody tr {
+  transition: background-color 150ms ease;
+}
+
+tbody tr:hover {
+  background: #fcf8f2;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 5px 10px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+.status.good {
+  background: #eaf0e8;
+  color: #557052;
+}
+
+.status.low {
+  background: #f7ecdf;
+  color: #9a6a36;
+}
+
+/* Responsive refinements */
+@media (max-width: 1050px) {
+  .main-content {
+    padding: 28px 26px;
+  }
+}
+
+@media (max-width: 650px) {
+  .sidebar {
+    padding: 22px 16px;
+  }
+
+  .brand {
+    padding-bottom: 22px;
+  }
+
+  .sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .nav-item {
+    padding: 11px 10px;
+    font-size: 12px;
+  }
+
+  .main-content {
+    padding: 20px 14px;
+  }
+
+  .welcome {
+    gap: 12px;
+    border-radius: 13px;
+  }
+
+  .stats-grid {
+    gap: 12px;
+  }
+
+  .stat-card,
+  .panel {
+    padding: 17px;
+  }
+
+  .outline-button {
+    min-height: 38px;
+    padding: 9px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
