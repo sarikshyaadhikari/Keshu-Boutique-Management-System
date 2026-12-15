@@ -1,7 +1,11 @@
 
 from django.contrib.auth import authenticate, get_user_model
 from django.db import transaction
-from django.db.models import Q
+from datetime import timedelta
+
+from django.db.models import Q, Count, Sum
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
 
 from rest_framework import generics, status
 from rest_framework.authentication import TokenAuthentication
@@ -475,3 +479,108 @@ class CustomerOrderDetailAPIView(generics.RetrieveAPIView):
             Order.objects.filter(customer=self.request.user)
             .prefetch_related("items__product")
         )
+
+# =====================================
+# REPORTS AND ANALYTICS API
+# =====================================
+
+class ReportsAnalyticsAPIView(APIView):
+    """Return database-backed business reports for administrators."""
+
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        products = Product.objects.all()
+        orders = Order.objects.all()
+
+        # Business overview
+        total_customers = User.objects.filter(
+            is_staff=False, is_superuser=False
+        ).count()
+        total_suppliers = Supplier.objects.count()
+        active_suppliers = Supplier.objects.filter(is_active=True).count()
+
+        # Inventory overview
+        inventory_summary = {
+            "total_products": products.count(),
+            "total_stock_units": products.aggregate(
+                total=Sum("stock_quantity")
+            )["total"] or 0,
+            "low_stock_count": products.filter(
+                stock_quantity__gt=0, stock_quantity__lte=5
+            ).count(),
+            "out_of_stock_count": products.filter(stock_quantity=0).count(),
+        }
+
+        # Order status counts
+        order_status = list(
+            orders.values("status")
+            .annotate(order_count=Count("id"))
+            .order_by("status")
+        )
+
+        delivered_orders = orders.filter(status="Delivered")
+        delivered_revenue = delivered_orders.aggregate(
+            total=Sum("total_amount")
+        )["total"] or 0
+
+        non_cancelled_order_value = orders.exclude(
+            status="Cancelled"
+        ).aggregate(total=Sum("total_amount"))["total"] or 0
+
+        # Monthly delivered sales over the last 180 days
+        six_months_ago = timezone.now() - timedelta(days=180)
+        monthly_sales = (
+            delivered_orders.filter(created_at__gte=six_months_ago)
+            .annotate(month=TruncMonth("created_at"))
+            .values("month")
+            .annotate(
+                order_count=Count("id"),
+                revenue=Sum("total_amount"),
+            )
+            .order_by("month")
+        )
+        monthly_sales_data = [
+            {
+                "month": item["month"].strftime("%b %Y"),
+                "order_count": item["order_count"],
+                "revenue": item["revenue"],
+            }
+            for item in monthly_sales
+        ]
+
+        # Top five products by quantity in delivered orders
+        best_selling_products = (
+            OrderItem.objects.filter(order__status="Delivered")
+            .values("product_id", "product__name")
+            .annotate(quantity_sold=Sum("quantity"))
+            .order_by("-quantity_sold")[:5]
+        )
+        best_selling_data = [
+            {
+                "product_id": item["product_id"],
+                "product_name": item["product__name"],
+                "quantity_sold": item["quantity_sold"],
+            }
+            for item in best_selling_products
+        ]
+
+        return Response({
+            "business_overview": {
+                "total_products": products.count(),
+                "total_customers": total_customers,
+                "total_suppliers": total_suppliers,
+                "active_suppliers": active_suppliers,
+                "total_orders": orders.count(),
+            },
+            "sales_summary": {
+                "delivered_orders": delivered_orders.count(),
+                "delivered_revenue": delivered_revenue,
+                "non_cancelled_order_value": non_cancelled_order_value,
+            },
+            "inventory_summary": inventory_summary,
+            "order_status": order_status,
+            "monthly_sales": monthly_sales_data,
+            "best_selling_products": best_selling_data,
+        })
+

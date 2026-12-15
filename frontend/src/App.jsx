@@ -49,6 +49,9 @@ import Shop from "./pages/Shop";
 
 // Import the customer shopping cart page.
 import Cart from "./pages/Cart";
+// Customer order history page.
+import MyOrders from "./pages/MyOrders";
+import OrderDetails from "./pages/OrderDetails";
 // Import the CSS stylesheet used to design the existing admin dashboard.
 import "./App.css";
 
@@ -160,6 +163,41 @@ const [inventoryStockDrafts, setInventoryStockDrafts] = useState({});
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [customerUpdatingId, setCustomerUpdatingId] = useState(null);
   const [customerSuccess, setCustomerSuccess] = useState("");
+
+  // Supplier Management state.
+  const [suppliers, setSuppliers] = useState([]);
+  const [supplierSearch, setSupplierSearch] = useState("");
+  const [supplierLoading, setSupplierLoading] = useState(false);
+  const [supplierSaving, setSupplierSaving] = useState(false);
+  const [supplierError, setSupplierError] = useState("");
+  const [supplierSuccess, setSupplierSuccess] = useState("");
+  const [showSupplierForm, setShowSupplierForm] = useState(false);
+  const [editingSupplierId, setEditingSupplierId] = useState(null);
+  const [supplierForm, setSupplierForm] = useState({
+    supplier_name: "",
+    contact_person: "",
+    email: "",
+    phone: "",
+    address: "",
+    products_supplied: "",
+    is_active: true,
+  });
+
+
+  // Reports and Analytics state.
+  const [reports, setReports] = useState(null);
+  const [reportsLoading, setReportsLoading] = useState(false);
+  const [reportsError, setReportsError] = useState("");
+
+  // Administrator Order Management state.
+  const [adminOrders, setAdminOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState("");
+  const [ordersSuccess, setOrdersSuccess] = useState("");
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const [orderStatusDrafts, setOrderStatusDrafts] = useState({});
+  const ORDER_STATUSES = ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"];
+
 
   // Tracks whether product information is being loaded.
   const [loading, setLoading] = useState(true);
@@ -399,6 +437,294 @@ const updateCustomerStatus = async (customer) => {
     setCustomerUpdatingId(null);
   }
 };
+
+
+// ========================================================
+// SUPPLIER MANAGEMENT FUNCTIONS
+// ========================================================
+
+const SUPPLIER_API_URL = "http://127.0.0.1:8000/api/suppliers/";
+
+// Retrieve suppliers and optionally filter the list.
+const fetchSuppliers = async (searchValue = supplierSearch) => {
+  try {
+    setSupplierLoading(true);
+    setSupplierError("");
+
+    const url = new URL(SUPPLIER_API_URL);
+    if (searchValue.trim()) {
+      url.searchParams.set("search", searchValue.trim());
+    }
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: staffHeaders(),
+    });
+
+    checkStaffAccess(response);
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || "Unable to retrieve suppliers.");
+    }
+
+    setSuppliers(Array.isArray(data) ? data : data.results || []);
+  } catch (err) {
+    setSupplierError(err.message || "Unable to retrieve suppliers.");
+    setSuppliers([]);
+  } finally {
+    setSupplierLoading(false);
+  }
+};
+
+// Reset and close the supplier form.
+const resetSupplierForm = () => {
+  setShowSupplierForm(false);
+  setEditingSupplierId(null);
+  setSupplierForm({
+    supplier_name: "",
+    contact_person: "",
+    email: "",
+    phone: "",
+    address: "",
+    products_supplied: "",
+    is_active: true,
+  });
+};
+
+// Open the form with the selected supplier's existing information.
+const editSupplier = (supplier) => {
+  setEditingSupplierId(supplier.id);
+  setSupplierForm({
+    supplier_name: supplier.supplier_name || "",
+    contact_person: supplier.contact_person || "",
+    email: supplier.email || "",
+    phone: supplier.phone || "",
+    address: supplier.address || "",
+    products_supplied: supplier.products_supplied || "",
+    is_active: supplier.is_active,
+  });
+  setShowSupplierForm(true);
+  setSupplierError("");
+  setSupplierSuccess("");
+};
+
+// Create a supplier or update the selected supplier.
+const saveSupplier = async (event) => {
+  event.preventDefault();
+  setSupplierSaving(true);
+  setSupplierError("");
+  setSupplierSuccess("");
+
+  try {
+    const isEditing = editingSupplierId !== null;
+    const endpoint = isEditing
+      ? `${SUPPLIER_API_URL}${editingSupplierId}/`
+      : SUPPLIER_API_URL;
+
+    const response = await fetch(endpoint, {
+      method: isEditing ? "PUT" : "POST",
+      headers: {
+        ...staffHeaders(),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(supplierForm),
+    });
+
+    checkStaffAccess(response);
+    const data = response.status === 204 ? {} : await response.json();
+
+    if (!response.ok) {
+      const message = Object.entries(data)
+        .map(([field, value]) =>
+          `${field}: ${Array.isArray(value) ? value.join(", ") : value}`
+        )
+        .join(" | ");
+      throw new Error(message || "Unable to save supplier.");
+    }
+
+    setSupplierSuccess(
+      isEditing ? "Supplier updated successfully." : "Supplier added successfully."
+    );
+    resetSupplierForm();
+    await fetchSuppliers("");
+    setSupplierSearch("");
+  } catch (err) {
+    setSupplierError(err.message || "Unable to save supplier.");
+  } finally {
+    setSupplierSaving(false);
+  }
+};
+
+// Change a supplier's active status.
+const toggleSupplierStatus = async (supplier) => {
+  const nextStatus = !supplier.is_active;
+  setSupplierError("");
+  setSupplierSuccess("");
+
+  try {
+    const response = await fetch(`${SUPPLIER_API_URL}${supplier.id}/status/`, {
+      method: "PATCH",
+      headers: {
+        ...staffHeaders(),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ is_active: nextStatus }),
+    });
+
+    checkStaffAccess(response);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || "Unable to update supplier status.");
+    }
+
+    setSupplierSuccess(
+      data.message || `Supplier ${nextStatus ? "activated" : "deactivated"} successfully.`
+    );
+    await fetchSuppliers();
+  } catch (err) {
+    setSupplierError(err.message || "Unable to update supplier status.");
+  }
+};
+
+// Delete a supplier after staff confirmation.
+const deleteSupplier = async (supplier) => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${supplier.supplier_name}?`
+  );
+  if (!confirmed) return;
+
+  setSupplierError("");
+  setSupplierSuccess("");
+
+  try {
+    const response = await fetch(`${SUPPLIER_API_URL}${supplier.id}/`, {
+      method: "DELETE",
+      headers: staffHeaders(),
+    });
+
+    checkStaffAccess(response);
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.detail || data.error || "Unable to delete supplier.");
+    }
+
+    setSupplierSuccess("Supplier deleted successfully.");
+    await fetchSuppliers();
+  } catch (err) {
+    setSupplierError(err.message || "Unable to delete supplier.");
+  }
+};
+
+
+// ========================================================
+// ADMINISTRATOR ORDER MANAGEMENT FUNCTIONS
+// ========================================================
+
+const ADMIN_ORDERS_API_URL = "http://127.0.0.1:8000/api/admin/orders/";
+
+const fetchAdminOrders = async () => {
+  try {
+    setOrdersLoading(true);
+    setOrdersError("");
+    const response = await fetch(ADMIN_ORDERS_API_URL, {
+      method: "GET",
+      headers: staffHeaders(),
+    });
+    checkStaffAccess(response);
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || "Unable to retrieve customer orders.");
+    }
+    const records = Array.isArray(data) ? data : data.results || [];
+    setAdminOrders(records);
+    setOrderStatusDrafts((previous) => {
+      const drafts = { ...previous };
+      records.forEach((order) => {
+        drafts[order.id] = order.status;
+      });
+      return drafts;
+    });
+  } catch (err) {
+    setOrdersError(err.message || "Unable to retrieve customer orders.");
+    setAdminOrders([]);
+  } finally {
+    setOrdersLoading(false);
+  }
+};
+
+const updateAdminOrderStatus = async (order) => {
+  const newStatus = orderStatusDrafts[order.id] || order.status;
+  if (!ORDER_STATUSES.includes(newStatus)) {
+    setOrdersError("Please select a valid order status.");
+    return;
+  }
+  if (newStatus === order.status) {
+    setOrdersSuccess("This order already has that status.");
+    setOrdersError("");
+    return;
+  }
+  try {
+    setUpdatingOrderId(order.id);
+    setOrdersError("");
+    setOrdersSuccess("");
+    const response = await fetch(`${ADMIN_ORDERS_API_URL}${order.id}/status/`, {
+      method: "PATCH",
+      headers: { ...staffHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus }),
+    });
+    checkStaffAccess(response);
+    const data = await response.json();
+    if (!response.ok) {
+      const valid = data.valid_statuses ? ` Valid statuses: ${data.valid_statuses.join(", ")}.` : "";
+      throw new Error((data.detail || data.error || "Unable to update order status.") + valid);
+    }
+    setOrdersSuccess(data.message || `Order #${order.id} updated to ${newStatus}.`);
+    await fetchAdminOrders();
+    if (reports) await fetchReports();
+  } catch (err) {
+    setOrdersError(err.message || "Unable to update order status.");
+  } finally {
+    setUpdatingOrderId(null);
+  }
+};
+
+// REPORTS AND ANALYTICS FUNCTIONS
+// ========================================================
+
+// Retrieve live report data from the administrator-only Django API.
+const fetchReports = async () => {
+  try {
+    setReportsLoading(true);
+    setReportsError("");
+
+    const response = await fetch("http://127.0.0.1:8000/api/reports/", {
+      method: "GET",
+      headers: staffHeaders(),
+    });
+
+    checkStaffAccess(response);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || "Unable to retrieve reports.");
+    }
+
+    setReports(data);
+  } catch (err) {
+    setReportsError(err.message || "Unable to retrieve reports.");
+  } finally {
+    setReportsLoading(false);
+  }
+};
+
+// Format report currency values consistently.
+const formatReportCurrency = (value) =>
+  `$${Number(value || 0).toLocaleString("en-AU", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 // ========================================================
 // FUNCTION: UPDATE PRODUCT STOCK
@@ -802,6 +1128,26 @@ const updateProductStock = async (productId, quantity) => {
 
 
   // ========================================================
+  // SMART INVENTORY ALERTS
+  // Low stock follows the existing report threshold: 1–5 units.
+  // Out of stock means exactly zero units.
+  // ========================================================
+  const outOfStockProducts = products.filter(
+    (product) => Number(product.stock_quantity) === 0
+  );
+
+  const lowStockProducts = products.filter(
+    (product) =>
+      Number(product.stock_quantity) > 0 &&
+      Number(product.stock_quantity) <= 5
+  );
+
+  const handleViewInventoryAlerts = () => {
+    setActivePage("Inventory");
+    fetchInventory();
+  };
+
+  // ========================================================
   // MAIN JSX USER INTERFACE
   // ========================================================
 
@@ -869,6 +1215,26 @@ onClick={() => {
   if (item === "Customers") {
     setSelectedCustomer(null);
     fetchCustomers();
+  }
+
+  // Load supplier records when Supplier Management is opened.
+  if (item === "Suppliers") {
+    setSupplierSearch("");
+    setShowSupplierForm(false);
+    setSupplierError("");
+    setSupplierSuccess("");
+    fetchSuppliers("");
+  }
+
+  // Load live customer orders when Admin Order Management is opened.
+  if (item === "Orders") {
+    setOrdersSuccess("");
+    fetchAdminOrders();
+  }
+
+  // Retrieve current database-backed analytics when Reports is opened.
+  if (item === "Reports") {
+    fetchReports();
   }
 }}
 
@@ -1048,6 +1414,87 @@ onClick={() => {
 
             </section>
 
+
+            {/* SMART INVENTORY ALERTS */}
+            {(outOfStockProducts.length > 0 || lowStockProducts.length > 0) && (
+              <section
+                className="panel smart-inventory-alerts"
+                style={{
+                  marginTop: "22px",
+                  borderLeft: "5px solid #c58b45",
+                  background: "#fffaf3",
+                }}
+              >
+                <div className="panel-heading">
+                  <div>
+                    <h3>Inventory Attention Required</h3>
+                    <p>
+                      Some products need restocking. Review the quantities below.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="outline-button"
+                    onClick={handleViewInventoryAlerts}
+                  >
+                    Open Inventory
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                    gap: "16px",
+                    marginTop: "18px",
+                  }}
+                >
+                  {outOfStockProducts.length > 0 && (
+                    <div
+                      style={{
+                        padding: "15px",
+                        borderRadius: "8px",
+                        background: "#fff0ef",
+                        border: "1px solid #f1c7c4",
+                      }}
+                    >
+                      <strong style={{ color: "#a52a2a" }}>
+                        Out of stock ({outOfStockProducts.length})
+                      </strong>
+                      <ul style={{ margin: "10px 0 0", paddingLeft: "20px" }}>
+                        {outOfStockProducts.map((product) => (
+                          <li key={product.id} style={{ marginBottom: "6px" }}>
+                            {product.name} — 0 units
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {lowStockProducts.length > 0 && (
+                    <div
+                      style={{
+                        padding: "15px",
+                        borderRadius: "8px",
+                        background: "#fff7e8",
+                        border: "1px solid #f0d7a8",
+                      }}
+                    >
+                      <strong style={{ color: "#8a5a13" }}>
+                        Low stock ({lowStockProducts.length})
+                      </strong>
+                      <ul style={{ margin: "10px 0 0", paddingLeft: "20px" }}>
+                        {lowStockProducts.map((product) => (
+                          <li key={product.id} style={{ marginBottom: "6px" }}>
+                            {product.name} — {product.stock_quantity} units left
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
 
             {/* =================================================
                 DASHBOARD CONTENT
@@ -2022,29 +2469,542 @@ onClick={() => {
   </section>
 )}
 
+
+{/* =================================================
+    SUPPLIER MANAGEMENT PAGE
+================================================= */}
+
+{activePage === "Suppliers" && (
+  <section className="panel supplier-management">
+    <div className="panel-heading">
+      <div>
+        <h3>Supplier Management</h3>
+        <p>Manage supplier details and contact information.</p>
+      </div>
+
+      <button
+        type="button"
+        className="outline-button"
+        onClick={() => {
+          if (showSupplierForm) {
+            resetSupplierForm();
+          } else {
+            setEditingSupplierId(null);
+            setSupplierForm({
+              supplier_name: "",
+              contact_person: "",
+              email: "",
+              phone: "",
+              address: "",
+              products_supplied: "",
+              is_active: true,
+            });
+            setShowSupplierForm(true);
+            setSupplierError("");
+            setSupplierSuccess("");
+          }
+        }}
+      >
+        {showSupplierForm ? "Cancel" : "+ Add Supplier"}
+      </button>
+    </div>
+
+    {supplierSuccess && (
+      <p role="status" style={{ color: "#237a45", margin: "12px 0" }}>
+        {supplierSuccess}
+      </p>
+    )}
+
+    {supplierError && (
+      <p role="alert" style={{ color: "#b42318", margin: "12px 0" }}>
+        {supplierError}
+      </p>
+    )}
+
+    {showSupplierForm && (
+      <form
+        onSubmit={saveSupplier}
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: "15px",
+          padding: "20px 0",
+        }}
+      >
+        <h3 style={{ gridColumn: "1 / -1", margin: 0 }}>
+          {editingSupplierId ? "Edit Supplier" : "Add New Supplier"}
+        </h3>
+
+        <label>
+          Supplier Name *
+          <input
+            className="search-input"
+            name="supplier_name"
+            value={supplierForm.supplier_name}
+            onChange={(event) =>
+              setSupplierForm({ ...supplierForm, supplier_name: event.target.value })
+            }
+            required
+          />
+        </label>
+
+        <label>
+          Contact Person
+          <input
+            className="search-input"
+            name="contact_person"
+            value={supplierForm.contact_person}
+            onChange={(event) =>
+              setSupplierForm({ ...supplierForm, contact_person: event.target.value })
+            }
+          />
+        </label>
+
+        <label>
+          Email
+          <input
+            className="search-input"
+            type="email"
+            name="email"
+            value={supplierForm.email}
+            onChange={(event) =>
+              setSupplierForm({ ...supplierForm, email: event.target.value })
+            }
+          />
+        </label>
+
+        <label>
+          Phone
+          <input
+            className="search-input"
+            name="phone"
+            value={supplierForm.phone}
+            onChange={(event) =>
+              setSupplierForm({ ...supplierForm, phone: event.target.value })
+            }
+          />
+        </label>
+
+        <label>
+          Products Supplied
+          <input
+            className="search-input"
+            name="products_supplied"
+            placeholder="e.g. Dresses, Fabrics, Accessories"
+            value={supplierForm.products_supplied}
+            onChange={(event) =>
+              setSupplierForm({ ...supplierForm, products_supplied: event.target.value })
+            }
+          />
+        </label>
+
+        <label>
+          Address
+          <textarea
+            className="search-input"
+            name="address"
+            rows="3"
+            value={supplierForm.address}
+            onChange={(event) =>
+              setSupplierForm({ ...supplierForm, address: event.target.value })
+            }
+          />
+        </label>
+
+        {editingSupplierId !== null && (
+          <label style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <input
+              type="checkbox"
+              checked={supplierForm.is_active}
+              onChange={(event) =>
+                setSupplierForm({ ...supplierForm, is_active: event.target.checked })
+              }
+            />
+            Supplier is active
+          </label>
+        )}
+
+        <div style={{ gridColumn: "1 / -1", display: "flex", gap: "10px" }}>
+          <button
+            type="submit"
+            className="outline-button"
+            disabled={supplierSaving}
+          >
+            {supplierSaving
+              ? "Saving..."
+              : editingSupplierId
+                ? "Update Supplier"
+                : "Save Supplier"}
+          </button>
+          <button
+            type="button"
+            className="outline-button"
+            onClick={resetSupplierForm}
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    )}
+
+    <div style={{ display: "flex", gap: "10px", margin: "18px 0" }}>
+      <input
+        className="search-input"
+        type="search"
+        placeholder="Search suppliers by name, contact, email or phone..."
+        value={supplierSearch}
+        onChange={(event) => setSupplierSearch(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") fetchSuppliers(supplierSearch);
+        }}
+      />
+      <button
+        type="button"
+        className="outline-button"
+        onClick={() => fetchSuppliers(supplierSearch)}
+        disabled={supplierLoading}
+      >
+        Search
+      </button>
+    </div>
+
+    <div className="panel-heading">
+      <h3>Suppliers ({suppliers.length})</h3>
+      <button
+        type="button"
+        className="outline-button"
+        onClick={() => fetchSuppliers(supplierSearch)}
+        disabled={supplierLoading}
+      >
+        {supplierLoading ? "Refreshing..." : "Refresh"}
+      </button>
+    </div>
+
+    {supplierLoading ? (
+      <p>Loading suppliers...</p>
+    ) : (
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Supplier Name</th>
+              <th>Contact Person</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Products Supplied</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {suppliers.map((supplier) => (
+              <tr key={supplier.id}>
+                <td><strong>{supplier.supplier_name}</strong></td>
+                <td>{supplier.contact_person || "—"}</td>
+                <td>{supplier.email || "—"}</td>
+                <td>{supplier.phone || "—"}</td>
+                <td>{supplier.products_supplied || "—"}</td>
+                <td>
+                  <span className={supplier.is_active ? "status good" : "status low"}>
+                    {supplier.is_active ? "Active" : "Inactive"}
+                  </span>
+                </td>
+                <td>
+                  <div style={{ display: "flex", gap: "7px", flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="outline-button"
+                      onClick={() => editSupplier(supplier)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="outline-button"
+                      onClick={() => toggleSupplierStatus(supplier)}
+                    >
+                      {supplier.is_active ? "Deactivate" : "Activate"}
+                    </button>
+                    <button
+                      type="button"
+                      className="outline-button"
+                      style={{ color: "#a52a2a", background: "#f8e1e1" }}
+                      onClick={() => deleteSupplier(supplier)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {suppliers.length === 0 && !supplierError && (
+          <p style={{ padding: "18px 0" }}>No suppliers found.</p>
+        )}
+      </div>
+    )}
+  </section>
+)}
+
         {/* =================================================
-            OTHER MODULES / PLACEHOLDER PAGES
+            REPORTS AND ANALYTICS PAGE
         ================================================= */}
+        {activePage === "Reports" && (
+          <section className="reports-page" style={{ display: "grid", gap: "22px" }}>
+            <div className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h3>Reports and Analytics</h3>
+                  <p>Live business, sales, inventory and product performance from your database.</p>
+                </div>
+                <button
+                  type="button"
+                  className="outline-button"
+                  onClick={fetchReports}
+                  disabled={reportsLoading}
+                >
+                  {reportsLoading ? "Refreshing..." : "Refresh Reports"}
+                </button>
+              </div>
 
-        {/* This condition checks whether the active page is
-            something other than Dashboard or Products. */}
-        {!["Dashboard", "Products", "Inventory", "Customers"].includes(activePage) && (
+              {reportsError && (
+                <p role="alert" style={{ color: "#b42318", marginTop: "14px" }}>
+                  {reportsError}
+                </p>
+              )}
+              {reportsLoading && !reports && <p>Loading reports from the database...</p>}
+              {!reportsLoading && !reports && !reportsError && (
+                <p>Open Reports to load the latest analytics.</p>
+              )}
+            </div>
 
-          <section className="panel placeholder">
+            {reports && (
+              <>
+                {/* Business overview */}
+                <section>
+                  <h3 style={{ margin: "0 0 14px" }}>Business Overview</h3>
+                  <div className="stats-grid">
+                    {[
+                      { label: "Total Products", value: reports.business_overview?.total_products ?? 0, note: "Products in catalogue", icon: "◇" },
+                      { label: "Total Customers", value: reports.business_overview?.total_customers ?? 0, note: "Registered customers", icon: "♙" },
+                      { label: "Total Suppliers", value: reports.business_overview?.total_suppliers ?? 0, note: `${reports.business_overview?.active_suppliers ?? 0} active suppliers`, icon: "♧" },
+                      { label: "Total Orders", value: reports.business_overview?.total_orders ?? 0, note: "Orders recorded", icon: "▤" },
+                    ].map((item) => (
+                      <div className="stat-card" key={item.label}>
+                        <span className="stat-icon purple">{item.icon}</span>
+                        <p>{item.label}</p>
+                        <h2>{Number(item.value).toLocaleString("en-AU")}</h2>
+                        <small>{item.note}</small>
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
-            {/* Display the name of the selected module. */}
-            <h2>{activePage}</h2>
+                {/* Sales summary */}
+                <section>
+                  <h3 style={{ margin: "0 0 14px" }}>Sales Summary</h3>
+                  <div className="stats-grid">
+                    <div className="stat-card">
+                      <span className="stat-icon green">✓</span>
+                      <p>Delivered Orders</p>
+                      <h2>{reports.sales_summary?.delivered_orders ?? 0}</h2>
+                      <small>Successfully delivered orders</small>
+                    </div>
+                    <div className="stat-card">
+                      <span className="stat-icon green">$</span>
+                      <p>Delivered Revenue</p>
+                      <h2>{formatReportCurrency(reports.sales_summary?.delivered_revenue)}</h2>
+                      <small>Revenue from delivered orders</small>
+                    </div>
+                    <div className="stat-card">
+                      <span className="stat-icon orange">Σ</span>
+                      <p>Non-cancelled Order Value</p>
+                      <h2>{formatReportCurrency(reports.sales_summary?.non_cancelled_order_value)}</h2>
+                      <small>Order value excluding cancelled orders</small>
+                    </div>
+                  </div>
+                </section>
 
-            {/* These pages are placeholders in the current version.
-                Their full functionality has not been implemented yet. */}
-            <p>
-              This section is ready for the next development stage.
+                {/* Inventory summary */}
+                <section>
+                  <h3 style={{ margin: "0 0 14px" }}>Inventory Summary</h3>
+                  <div className="stats-grid">
+                    <div className="stat-card">
+                      <p>Total Products</p>
+                      <h2>{reports.inventory_summary?.total_products ?? 0}</h2>
+                    </div>
+                    <div className="stat-card">
+                      <p>Total Stock Units</p>
+                      <h2>{reports.inventory_summary?.total_stock_units ?? 0}</h2>
+                    </div>
+                    <div className="stat-card">
+                      <p>Low Stock Products</p>
+                      <h2>{reports.inventory_summary?.low_stock_count ?? 0}</h2>
+                      <small>Between 1 and 5 units</small>
+                    </div>
+                    <div className="stat-card">
+                      <p>Out of Stock</p>
+                      <h2>{reports.inventory_summary?.out_of_stock_count ?? 0}</h2>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Order status breakdown */}
+                <section className="panel">
+                  <h3>Order Status Breakdown</h3>
+                  <p style={{ color: "#777", marginTop: "4px" }}>Current number of orders in each status.</p>
+                  {Array.isArray(reports.order_status) && reports.order_status.length > 0 ? (
+                    <div style={{ display: "grid", gap: "14px", marginTop: "20px" }}>
+                      {reports.order_status.map((item, index) => {
+                        const count = Number(item.count ?? item.order_count ?? 0);
+                        const total = Math.max(...reports.order_status.map((row) => Number(row.count ?? row.order_count ?? 0)), 1);
+                        return (
+                          <div key={item.status || index}>
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", marginBottom: "6px" }}>
+                              <strong>{item.status || "Unknown"}</strong>
+                              <span>{count}</span>
+                            </div>
+                            <div style={{ height: "10px", background: "#eee8e2", borderRadius: "20px", overflow: "hidden" }}>
+                              <div style={{ height: "100%", width: `${(count / total) * 100}%`, background: "#9b7b62", borderRadius: "20px" }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p style={{ marginTop: "16px" }}>No order status data is available yet.</p>
+                  )}
+                </section>
+
+                {/* Monthly delivered sales */}
+                <section className="panel">
+                  <h3>Monthly Delivered Sales</h3>
+                  <p style={{ color: "#777", marginTop: "4px" }}>Delivered order count and revenue for the reporting period.</p>
+                  {Array.isArray(reports.monthly_sales) && reports.monthly_sales.length > 0 ? (
+                    <div className="table-wrap" style={{ marginTop: "16px" }}>
+                      <table>
+                        <thead>
+                          <tr><th>Month</th><th>Delivered Orders</th><th>Revenue</th></tr>
+                        </thead>
+                        <tbody>
+                          {reports.monthly_sales.map((item, index) => (
+                            <tr key={item.month || index}>
+                              <td>{item.month || "—"}</td>
+                              <td>{item.order_count ?? 0}</td>
+                              <td>{formatReportCurrency(item.revenue)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p style={{ marginTop: "16px" }}>No delivered sales have been recorded for this period.</p>
+                  )}
+                </section>
+
+                {/* Best-selling products */}
+                <section className="panel">
+                  <h3>Top Five Best-Selling Products</h3>
+                  <p style={{ color: "#777", marginTop: "4px" }}>Ranked by quantities sold in delivered orders.</p>
+                  {Array.isArray(reports.best_selling_products) && reports.best_selling_products.length > 0 ? (
+                    <div className="table-wrap" style={{ marginTop: "16px" }}>
+                      <table>
+                        <thead>
+                          <tr><th>Rank</th><th>Product</th><th>Quantity Sold</th><th>Revenue</th></tr>
+                        </thead>
+                        <tbody>
+                          {reports.best_selling_products.map((item, index) => (
+                            <tr key={item.product_id || item.product__id || item.product_name || index}>
+                              <td>{index + 1}</td>
+                              <td><strong>{item.product_name || item.name || item.product__name || "Product"}</strong></td>
+                              <td>{item.quantity_sold ?? item.total_quantity ?? item.quantity ?? 0}</td>
+                              <td>{formatReportCurrency(item.revenue ?? item.total_revenue)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p style={{ marginTop: "16px" }}>No delivered product sales are available yet.</p>
+                  )}
+                </section>
+
+                <p style={{ color: "#777", fontSize: "13px", margin: "0 2px 18px" }}>
+                  Note: Delivered revenue and best-selling products are calculated from delivered orders. Non-cancelled order value includes all orders except cancelled orders.
+                </p>
+              </>
+            )}
+          </section>
+        )}
+
+        {/* =================================================
+            ADMINISTRATOR ORDER MANAGEMENT
+        ================================================= */}
+        {activePage === "Orders" && (
+          <section className="panel">
+            <div className="panel-heading">
+              <div>
+                <h3>Admin Order Management</h3>
+                <p>View customer orders and update their fulfilment status.</p>
+              </div>
+              <button type="button" className="outline-button" onClick={fetchAdminOrders} disabled={ordersLoading}>
+                {ordersLoading ? "Refreshing..." : "Refresh Orders"}
+              </button>
+            </div>
+            {ordersError && <p role="alert" style={{ color: "#b42318", margin: "14px 0" }}>{ordersError}</p>}
+            {ordersSuccess && <p role="status" style={{ color: "#247a45", margin: "14px 0" }}>{ordersSuccess}</p>}
+            {ordersLoading ? <p>Loading customer orders...</p> : adminOrders.length === 0 ? (
+              <p style={{ marginTop: "18px" }}>No customer orders were found.</p>
+            ) : (
+              <div className="table-wrap" style={{ marginTop: "18px" }}>
+                <table>
+                  <thead>
+                    <tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Current Status</th><th>New Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody>
+                    {adminOrders.map((order) => {
+                      const customer = order.customer;
+                      const customerName = customer && typeof customer === "object"
+                        ? (customer.full_name || customer.username || [customer.first_name, customer.last_name].filter(Boolean).join(" ") || customer.email || `Customer #${customer.id || ""}`)
+                        : (order.customer_name || order.customer_username || (customer ? `Customer #${customer}` : "Customer"));
+                      const items = order.items || order.order_items || [];
+                      return (
+                        <tr key={order.id}>
+                          <td><strong>#{order.id}</strong></td>
+                          <td>{customerName}</td>
+                          <td>{order.created_at ? new Date(order.created_at).toLocaleDateString("en-AU") : "—"}</td>
+                          <td>{Array.isArray(items) && items.length ? items.map((item, index) => (
+                            <div key={item.id || index}>{item.product_name || item.product?.name || item.product?.title || `Product ${item.product || ""}`} × {item.quantity}</div>
+                          )) : "—"}</td>
+                          <td>{formatReportCurrency(order.total_amount)}</td>
+                          <td><span className="order-status">{order.status || "Unknown"}</span></td>
+                          <td>
+                            <select className="search-input" aria-label={`New status for order ${order.id}`}
+                              value={orderStatusDrafts[order.id] ?? order.status ?? "Pending"}
+                              onChange={(event) => setOrderStatusDrafts((previous) => ({ ...previous, [order.id]: event.target.value }))}
+                              style={{ minWidth: "145px" }}>
+                              {ORDER_STATUSES.map((option) => <option key={option} value={option}>{option}</option>)}
+                            </select>
+                          </td>
+                          <td>
+                            <button type="button" className="outline-button"
+                              disabled={updatingOrderId === order.id || (orderStatusDrafts[order.id] ?? order.status) === order.status}
+                              onClick={() => updateAdminOrderStatus(order)}>
+                              {updatingOrderId === order.id ? "Updating..." : "Save"}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <p style={{ color: "#777", fontSize: "13px", marginTop: "14px" }}>
+              Updating an order changes its status in the database. Reports count delivered sales only when an order is marked Delivered.
             </p>
-
-            <p>
-              We'll implement its functionality step by step.
-            </p>
-
           </section>
         )}
 
@@ -2080,6 +3040,10 @@ function App() {
 
       {/* Customer shopping cart. */}
       <Route path="/cart" element={<Cart />} />
+
+      {/* Logged-in customers can view their own order history. */}
+      <Route path="/my-orders" element={<MyOrders />} />
+      <Route path="/my-orders/:id" element={<OrderDetails />} />
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
 

@@ -1,6 +1,5 @@
 
 import { Link, useNavigate } from "react-router-dom";
-import CustomerMenu from "../components/CustomerMenu";
 import { useAuth } from "../AuthContext";
 import "./Home.css";
 
@@ -26,7 +25,9 @@ function Home() {
           <Link to="/">Home</Link>
           <Link to="/shop">Shop</Link>
 
-          <CustomerMenu />
+          {isAuthenticated && (
+            <Link to="/my-orders">My Orders</Link>
+          )}
 
           {isAuthenticated ? (
             <>
@@ -47,8 +48,8 @@ function Home() {
           )}
 
           <Link to="/staff/login" className="admin-link">
-  Staff Login
-</Link>
+            Staff Login
+          </Link>
         </nav>
       </header>
 
